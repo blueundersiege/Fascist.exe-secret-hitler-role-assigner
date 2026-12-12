@@ -2540,12 +2540,36 @@ button:disabled,
   text-align: center;
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-50%, calc(100% + 18px));
+  transition:
+    transform 320ms cubic-bezier(.2, .75, .25, 1),
+    opacity 260ms ease,
+    visibility 0s linear 320ms;
+}
+
+.site-footer.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+  transition:
+    transform 320ms cubic-bezier(.2, .75, .25, 1),
+    opacity 260ms ease,
+    visibility 0s;
 }
 
 .site-footer-link {
   color: #aeb8c8;
   text-decoration: none;
-  cursor: pointer;
+  cursor: default;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  line-height: inherit;
 }
 
 .site-footer-link:hover,
@@ -2566,15 +2590,19 @@ button:disabled,
 }
 
 .license-popover {
-  position: absolute;
+  position: fixed;
   left: 50%;
-  bottom: calc(100% + 12px);
+  bottom: calc(max(8px, env(safe-area-inset-bottom)) + 42px);
   z-index: 9001;
   display: none;
-  width: min( min(560px, calc(100vw - 28px)), 560px);
+  box-sizing: border-box;
+  width: min(560px, calc(100vw - 24px));
   max-height: min(62vh, 480px);
   padding: 14px;
-  overflow: auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   border: 1px solid #454c5a;
   border-radius: 10px;
   background: #1b1e25;
@@ -2583,6 +2611,12 @@ button:disabled,
   box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55);
   transform: translateX(-50%);
   white-space: normal;
+}
+
+.license-popover::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 .license-hover:hover .license-popover,
@@ -2638,5 +2672,13 @@ button:disabled,
 
   .license-popover pre {
     font-size: 10px;
+  }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .site-footer,
+  .site-footer.is-visible {
+    transition: none !important;
   }
 }
