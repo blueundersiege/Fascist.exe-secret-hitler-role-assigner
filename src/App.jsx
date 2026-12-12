@@ -111,19 +111,32 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.`;
 
 function SiteFooter() {
+  const [isVisible, setIsVisible] = useState(() => window.scrollY > 20);
+
+  useEffect(() => {
+    const updateFooterVisibility = () => {
+      setIsVisible(window.scrollY > 20);
+    };
+
+    updateFooterVisibility();
+    window.addEventListener("scroll", updateFooterVisibility, { passive: true });
+
+    return () => {
+      window.removeEventListener("scroll", updateFooterVisibility);
+    };
+  }, []);
+
   return (
-    <footer className="site-footer">
+    <footer className={`site-footer${isVisible ? " is-visible" : ""}`}>
       <span>© 2026 </span>
       <span className="license-hover">
-        <a
-          href="https://opensource.org/license/mit/"
+        <button
+          type="button"
           className="site-footer-link"
-          aria-label="Open the MIT License"
-          target="_blank"
-          rel="noopener noreferrer"
+          aria-label="MIT License"
         >
           Copyright
-        </a>
+        </button>
         <span className="license-popover" role="tooltip">
           <strong>MIT License</strong>
           <pre>{SITE_LICENSE}</pre>
