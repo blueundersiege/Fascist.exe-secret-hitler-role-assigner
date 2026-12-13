@@ -632,7 +632,7 @@ export default function OnlineRoom({
     return false;
   };
 
-  // Begin a 700 ms Search hold.
+  // Begin a 500 ms Search hold.
   const beginSearchHold = (slot) => {
     if (
       !myClaim ||
@@ -681,7 +681,7 @@ export default function OnlineRoom({
           );
         }
       }
-    }, 700);
+    }, 500);
   };
 
   const endSearchHold = () => {
@@ -970,7 +970,7 @@ export default function OnlineRoom({
               <span className="online-play-fullscreen-square" aria-hidden="true" />
             </button>
             <span className="online-play-fullscreen-hint">
-              Best Experience with Fullscreen/Rotated/Desktop Mode
+              Best Experience with Fullscreen/Rotate/Desktop Mode
             </span>
           </div>
         )}
@@ -1104,11 +1104,11 @@ export default function OnlineRoom({
                         {roleRevealed ? (
                           "Release to hide your role."
                         ) : (
-                          <>Press and hold the card to reveal your<br className="online-instruction-mobile-break" /> role.</>
+                          <>Press and hold the card to reveal your role.</>
                         )}
                       </span>
                       <span>
-                        Investigated players&apos; &amp; Fascist teammates&apos;<br className="online-instruction-mobile-break" /> roles are also revealed.
+                        Investigated players&apos; &amp; Fascist teammates&apos; roles are also revealed.
                       </span>
                     </div>
 
