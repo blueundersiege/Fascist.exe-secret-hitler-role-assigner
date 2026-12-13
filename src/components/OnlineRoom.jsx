@@ -43,6 +43,32 @@ export default function OnlineRoom({
   authReady,
   onBack,
 }) {
+  // Warm and decode all role artwork before the first online reveal.
+  const [onlineCardsReady, setOnlineCardsReady] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    const sources = ["/cards/card-back.png", "/cards/liberal.png", "/cards/fascist.png", "/cards/hitler.png"];
+    Promise.all(sources.map((src) => new Promise((resolve) => {
+      const image = new Image();
+      image.decoding = "async";
+      image.onload = async () => {
+        try {
+          if (typeof image.decode === "function") await image.decode();
+        } catch {}
+        resolve(Boolean(image.naturalWidth && image.naturalHeight));
+      };
+      image.onerror = () => resolve(false);
+      image.src = src;
+      if (image.complete && image.naturalWidth > 0) {
+        if (typeof image.decode === "function") image.decode().then(() => resolve(true)).catch(() => resolve(true));
+        else resolve(true);
+      }
+    }))).then((results) => {
+      if (!cancelled) setOnlineCardsReady(results.every(Boolean));
+    });
+    return () => { cancelled = true; };
+  }, []);
+
   const [room, setRoom] = useState(null);
   const [loadError, setLoadError] = useState("");
   const [selectedSlot, setSelectedSlot] = useState("");
@@ -71,11 +97,30 @@ export default function OnlineRoom({
   const hostSessionIdRef = useRef("");
 
   if (!hostSessionIdRef.current) {
-    let sessionId = sessionStorage.getItem("hostTabSessionId");
+    // Some mobile browsers disable sessionStorage or do not implement
+    // crypto.randomUUID(). Neither should prevent the Online Room rendering.
+    let sessionId = "";
+
+    try {
+      sessionId = window.sessionStorage?.getItem("hostTabSessionId") || "";
+    } catch {
+      // Storage can be unavailable in private/restricted browser contexts.
+    }
 
     if (!sessionId) {
-      sessionId = crypto.randomUUID();
-      sessionStorage.setItem("hostTabSessionId", sessionId);
+      const randomPart =
+        typeof crypto !== "undefined" && crypto.getRandomValues
+          ? Array.from(crypto.getRandomValues(new Uint8Array(16)), (value) =>
+              value.toString(16).padStart(2, "0")
+            ).join("")
+          : `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`;
+      sessionId = randomPart;
+
+      try {
+        window.sessionStorage?.setItem("hostTabSessionId", sessionId);
+      } catch {
+        // The in-memory ID remains usable for this page session.
+      }
     }
 
     hostSessionIdRef.current = sessionId;
@@ -211,12 +256,14 @@ export default function OnlineRoom({
       });
 
       // Prefer sendBeacon for mobile browser tab closure.
-      const queued = navigator.sendBeacon(
-        `${WORKER_URL}/host-close`,
-        new Blob([payload], {
-          type: "text/plain;charset=UTF-8",
-        })
-      );
+      const queued =
+        typeof navigator.sendBeacon === "function" &&
+        navigator.sendBeacon(
+          `${WORKER_URL}/host-close`,
+          new Blob([payload], {
+            type: "text/plain;charset=UTF-8",
+          })
+        );
 
       // Fallback if the browser cannot queue the beacon.
       if (!queued) {
@@ -322,6 +369,47 @@ export default function OnlineRoom({
   const playerCount = Number(room?.playerCount ?? players.length);
 
   const gameStarted = room?.status === "started";
+  const getFullscreenElement = () =>
+    document.fullscreenElement || document.webkitFullscreenElement || null;
+
+  const [isFullscreen, setIsFullscreen] = useState(
+    Boolean(getFullscreenElement())
+  );
+
+  useEffect(() => {
+    const syncFullscreenState = () =>
+      setIsFullscreen(Boolean(getFullscreenElement()));
+    document.addEventListener("fullscreenchange", syncFullscreenState);
+    document.addEventListener("webkitfullscreenchange", syncFullscreenState);
+    return () => {
+      document.removeEventListener("fullscreenchange", syncFullscreenState);
+      document.removeEventListener("webkitfullscreenchange", syncFullscreenState);
+    };
+  }, []);
+
+  const toggleOnlinePlayFullscreen = async () => {
+    try {
+      const fullscreenElement = getFullscreenElement();
+      const exitFullscreen =
+        document.exitFullscreen?.bind(document) ||
+        document.webkitExitFullscreen?.bind(document);
+      const requestFullscreen =
+        document.documentElement.requestFullscreen?.bind(document.documentElement) ||
+        document.documentElement.webkitRequestFullscreen?.bind(document.documentElement);
+
+      if (fullscreenElement) {
+        await exitFullscreen?.();
+      } else if (requestFullscreen) {
+        await requestFullscreen();
+      } else {
+        // Some mobile browsers do not expose the Fullscreen API for web pages.
+        setIsFullscreen(false);
+      }
+    } catch (error) {
+      // Fullscreen can be restricted by browser or embedding policy.
+      console.warn("Fullscreen mode is unavailable in this browser.", error);
+    }
+  };
 
   const investigationEnabled =
     gameState?.investigationEnabled === true;
@@ -870,6 +958,22 @@ export default function OnlineRoom({
   return (
     <main className="online-room-page">
       <section className="online-room-panel">
+        {gameStarted && myRole && gameState && (
+          <div className="online-play-fullscreen-controls">
+            <button
+              className="online-play-fullscreen-button"
+              type="button"
+              onClick={toggleOnlinePlayFullscreen}
+              aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+              title={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+            >
+              <span className="online-play-fullscreen-square" aria-hidden="true" />
+            </button>
+            <span className="online-play-fullscreen-hint">
+              Best Experience with Fullscreen/Rotated/Desktop Mode
+            </span>
+          </div>
+        )}
         {isHost && !gameStarted ? (
           <button
             className="online-room-back"
@@ -968,7 +1072,7 @@ export default function OnlineRoom({
                       }`}
                       onPointerDown={(event) => {
                         event.preventDefault();
-                        setRoleRevealed(true);
+                        if (onlineCardsReady) setRoleRevealed(true);
                       }}
                       onPointerUp={() => setRoleRevealed(false)}
                       onPointerLeave={() => setRoleRevealed(false)}
@@ -989,17 +1093,24 @@ export default function OnlineRoom({
                             ? `${myRole.role} role card`
                             : "Hidden role card"
                         }
+                        loading="eager"
+                        decoding="async"
                         draggable="false"
                       />
                     </div>
 
-                    <p className="online-room-description online-reveal-instruction">
-                      {roleRevealed
-                        ? "Release to hide your role."
-                        : "Press and hold the card to reveal your role."}
-                      <br />
-                      Investigated players&apos; &amp; Fascist teammates&apos; roles are also revealed.
-                    </p>
+                    <div className="online-room-description online-reveal-instruction" aria-live="polite">
+                      <span>
+                        {roleRevealed ? (
+                          "Release to hide your role."
+                        ) : (
+                          <>Press and hold the card to reveal your<br className="online-instruction-mobile-break" /> role.</>
+                        )}
+                      </span>
+                      <span>
+                        Investigated players&apos; &amp; Fascist teammates&apos;<br className="online-instruction-mobile-break" /> roles are also revealed.
+                      </span>
+                    </div>
 
                     {isHost && (
                       <button
@@ -1051,10 +1162,7 @@ export default function OnlineRoom({
                               key={`${slot}-${name}-${index}`}
                               type="button"
                               disabled={locked}
-                              onPointerDown={(event) => {
-                                event.preventDefault();
-                                beginSearchHold(slot);
-                              }}
+                              onPointerDown={() => beginSearchHold(slot)}
                               onPointerUp={endSearchHold}
                               onPointerLeave={endSearchHold}
                               onPointerCancel={endSearchHold}
@@ -1138,6 +1246,7 @@ export default function OnlineRoom({
                     )}
                   </section>
                 </div>
+
 
                 <div className="game-board-status online-search-status">
                   {isSmallGame ? (

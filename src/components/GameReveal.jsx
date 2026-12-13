@@ -13,6 +13,48 @@ function GameReveal({
   const [revealed, setRevealed] = useState(false);
   const [flipCompleted, setFlipCompleted] = useState(false);
   const [hasCompletedReveal, setHasCompletedReveal] = useState(false);
+  const [cardsReady, setCardsReady] = useState(false);
+
+  // Preload and decode every local role card once before enabling reveal.
+  // A failed asset keeps the interaction disabled rather than allowing a blank
+  // front face to appear during the flip.
+  useEffect(() => {
+    let cancelled = false;
+    const cardSources = [
+      "/cards/card-back.png",
+      "/cards/liberal.png",
+      "/cards/fascist.png",
+      "/cards/hitler.png",
+    ];
+
+    const loadCard = (src) => new Promise((resolve) => {
+      const image = new Image();
+      image.decoding = "async";
+      image.onload = async () => {
+        try {
+          if (typeof image.decode === "function") await image.decode();
+          resolve(Boolean(image.naturalWidth && image.naturalHeight));
+        } catch {
+          resolve(Boolean(image.naturalWidth && image.naturalHeight));
+        }
+      };
+      image.onerror = () => resolve(false);
+      image.src = src;
+      if (image.complete && image.naturalWidth > 0) {
+        if (typeof image.decode === "function") {
+          image.decode().then(() => resolve(true)).catch(() => resolve(true));
+        } else {
+          resolve(true);
+        }
+      }
+    });
+
+    Promise.all(cardSources.map(loadCard)).then((results) => {
+      if (!cancelled) setCardsReady(results.every(Boolean));
+    });
+
+    return () => { cancelled = true; };
+  }, []);
 
   // Reset everything when moving to another player
   useEffect(() => {
@@ -50,6 +92,7 @@ function GameReveal({
 
   // Reveal the role
   const handleReveal = () => {
+    if (!cardsReady) return;
     setFlipCompleted(false);
     setRevealed(true);
   };
@@ -114,7 +157,7 @@ function GameReveal({
         key={currentPlayer.id}
         className={`reveal-card-container ${
           revealed ? "card-flipped" : ""
-        }`}
+        } ${cardsReady ? "cards-ready" : "cards-loading"}` }
         onPointerDown={(event) => {
           event.preventDefault();
           handleReveal();
@@ -133,6 +176,8 @@ function GameReveal({
             <img
               src="/cards/card-back.png"
               alt="Hidden role"
+              loading="eager"
+              decoding="async"
               draggable="false"
             />
           </div>
@@ -142,6 +187,8 @@ function GameReveal({
             <img
               src={roleImages[currentPlayer.role]}
               alt={`${currentPlayer.role} role card`}
+              loading="eager"
+              decoding="async"
               draggable="false"
             />
           </div>
@@ -150,7 +197,9 @@ function GameReveal({
 
       {/* Instruction */}
       <p className="reveal-instruction">
-        {revealed
+        {!cardsReady
+          ? "Loading cards..."
+          : revealed
           ? flipCompleted
             ? "Release to hide your role"
             : "Revealing your role..."

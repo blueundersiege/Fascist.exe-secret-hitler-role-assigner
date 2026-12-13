@@ -1,3 +1,5 @@
+import { memo } from "react";
+
 function GameRoomPlayer({ player, onRemovePlayer, isExiting }) {
   return (
     <div
@@ -24,4 +26,4 @@ function GameRoomPlayer({ player, onRemovePlayer, isExiting }) {
   );
 }
 
-export default GameRoomPlayer;
+export default memo(GameRoomPlayer);

@@ -1,15 +1,41 @@
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect, useMemo } from "react";
 
-function GameBoard({ players, onBack }) {
+function GameBoard({ players, roomCode, onBack }) {
+  const storageKey = `secretHitlerOfflineBoard:${roomCode}`;
   const [revealedPlayerId, setRevealedPlayerId] = useState(null);
-  const [checkedPlayers, setCheckedPlayers] = useState([]);
-  const [firstCheckLock, setFirstCheckLock] = useState(false);
-  const [permanentLock, setPermanentLock] = useState(false);
+  const [boardProgress, setBoardProgress] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
+      if (!saved || !Array.isArray(saved.checkedPlayers)) {
+        return { checkedPlayers: [], lockUntil: 0, permanentLock: false };
+      }
+      return {
+        checkedPlayers: saved.checkedPlayers,
+        lockUntil: Number.isFinite(saved.lockUntil) ? saved.lockUntil : 0,
+        permanentLock: Boolean(saved.permanentLock),
+      };
+    } catch {
+      return { checkedPlayers: [], lockUntil: 0, permanentLock: false };
+    }
+  });
+  const checkedPlayers = boardProgress.checkedPlayers;
+  const firstCheckLock = boardProgress.lockUntil > Date.now();
+  const permanentLock = boardProgress.permanentLock;
+  const setCheckedPlayers = (next) => {
+    setBoardProgress((previous) => ({
+      ...previous,
+      checkedPlayers: typeof next === "function" ? next(previous.checkedPlayers) : next,
+    }));
+  };
+  const setPermanentLock = (next) => {
+    setBoardProgress((previous) => ({ ...previous, permanentLock: next }));
+  };
 
-  const checkedPlayersRef = useRef([]);
+  const checkedPlayersRef = useRef(checkedPlayers);
   const holdTimer = useRef(null);
-  const lockTimer = useRef(null);
   const activePlayerId = useRef(null);
+
+  const checkedPlayerSet = useMemo(() => new Set(checkedPlayers), [checkedPlayers]);
 
   const isLargeGame = players.length >= 9;
   const isSmallGame = players.length <= 6;
@@ -17,7 +43,7 @@ function GameBoard({ players, onBack }) {
   const isPlayerLocked = (playerId) => {
     if (isSmallGame) return true;
     // Players already investigated are always accessible
-    if (checkedPlayers.includes(playerId)) return false;
+    if (checkedPlayerSet.has(playerId)) return false;
 
     // 5–8 player games: after one check, lock everyone else
     if (!isLargeGame && checkedPlayers.length >= 1) {
@@ -66,19 +92,18 @@ function GameBoard({ players, onBack }) {
           // permanently for this game.
         } else if (updatedChecked.length === 1) {
           // 9–10 players: first investigation starts 2-minute lock
-          setFirstCheckLock(true);
-
-          clearTimeout(lockTimer.current);
-
-          lockTimer.current = setTimeout(() => {
-            setFirstCheckLock(false);
-          }, 90000);
+          setBoardProgress((previous) => ({
+            ...previous,
+            lockUntil: Date.now() + 90000,
+          }));
         } else if (updatedChecked.length >= 2) {
           // Second distinct investigation:
           // permanently lock all players not yet checked
-          clearTimeout(lockTimer.current);
-          setFirstCheckLock(false);
-          setPermanentLock(true);
+          setBoardProgress((previous) => ({
+            ...previous,
+            lockUntil: 0,
+            permanentLock: true,
+          }));
         }
       }
     }, 700);
@@ -92,10 +117,23 @@ function GameBoard({ players, onBack }) {
   };
 
   useEffect(() => {
-    return () => {
-      clearTimeout(holdTimer.current);
-      clearTimeout(lockTimer.current);
-    };
+    checkedPlayersRef.current = checkedPlayers;
+    localStorage.setItem(storageKey, JSON.stringify(boardProgress));
+  }, [boardProgress, checkedPlayers, storageKey]);
+
+  useEffect(() => {
+    const remaining = boardProgress.lockUntil - Date.now();
+    if (remaining <= 0) return undefined;
+
+    const timer = setTimeout(() => {
+      setBoardProgress((previous) => ({ ...previous, lockUntil: 0 }));
+    }, remaining);
+
+    return () => clearTimeout(timer);
+  }, [boardProgress.lockUntil]);
+
+  useEffect(() => {
+    return () => clearTimeout(holdTimer.current);
   }, []);
 
   const getParty = (role) => {
@@ -134,7 +172,7 @@ function GameBoard({ players, onBack }) {
           const isRevealed = revealedPlayerId === player.id;
           const party = getParty(player.role);
           const locked = isPlayerLocked(player.id);
-          const alreadyChecked = checkedPlayers.includes(player.id);
+          const alreadyChecked = checkedPlayerSet.has(player.id);
 
           return (
             <button
@@ -143,10 +181,7 @@ function GameBoard({ players, onBack }) {
                 isRevealed ? "party-revealed" : ""
               } ${locked ? "player-locked" : ""}`}
               disabled={locked}
-              onPointerDown={(event) => {
-                event.preventDefault();
-                startHold(player);
-              }}
+              onPointerDown={() => startHold(player)}
               onPointerUp={stopHold}
               onPointerLeave={stopHold}
               onPointerCancel={stopHold}

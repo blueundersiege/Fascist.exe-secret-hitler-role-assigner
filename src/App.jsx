@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import PlayerList from "./components/PlayerList";
 import GameRoom from "./components/GameRoom";
 import GameReveal from "./components/GameReveal";
@@ -160,7 +160,9 @@ function SiteFooter() {
 function App() {
   // A direct Online Room URL can render immediately; OnlineRoom's Firebase
   // listener validates it. Avoid waiting for a second session lookup first.
-  const [isRestoringSession, setIsRestoringSession] = useState(true);
+  const [isRestoringSession, setIsRestoringSession] = useState(() =>
+    !/^\/room=[A-Z]{5}$/.test(window.location.pathname)
+  );
   const [tabId] = useState(() => {
     let id = sessionStorage.getItem("secretHitlerTabId");
     if (!id) {
@@ -181,9 +183,9 @@ function App() {
     return () => clearTimeout(timer);
   }, [toast]);
 
-  const showToast = (message) => {
+  const showToast = useCallback((message) => {
     setToast(message);
-  };
+  }, []);
 
   const ToastNotification = () => (
     toast ? (
@@ -204,8 +206,14 @@ function App() {
     return savedSelection ? JSON.parse(savedSelection) : [];
   });
 
-  const [gamePlayers, setGamePlayers] = useState([]);
-  const [currentPlayerIndex, setCurrentPlayerIndex] = useState(0);
+  const [gamePlayers, setGamePlayers] = useState(() => {
+    if (!/^\/room=[A-Z]{5}$/.test(window.location.pathname)) return [];
+    return loadOfflineGameFromStorage()?.players ?? [];
+  });
+  const [currentPlayerIndex, setCurrentPlayerIndex] = useState(() => {
+    if (!/^\/room=[A-Z]{5}$/.test(window.location.pathname)) return 0;
+    return loadOfflineGameFromStorage()?.currentPlayerIndex ?? 0;
+  });
   const [offlineLastActive, setOfflineLastActive] = useState(Date.now());
 
   const initialRoomMatch =
@@ -214,12 +222,18 @@ function App() {
   const offlineRouteMatch =
     window.location.pathname.match(/^\/room=([A-Z]{5})$/);
 
-  const [page, setPage] = useState(() =>
-    initialRoomMatch ? "online-room" : "room"
-  );
+  const [page, setPage] = useState(() => {
+    if (initialRoomMatch) return "online-room";
+    if (offlineRouteMatch) {
+      return new URLSearchParams(window.location.search).has("play")
+        ? "board"
+        : "reveal";
+    }
+    return "room";
+  });
 
   const [roomCode, setRoomCode] = useState(
-    initialRoomMatch?.[1] ?? ""
+    initialRoomMatch?.[1] ?? offlineRouteMatch?.[1] ?? ""
   );
   const [authUser, setAuthUser] = useState(null);
   const [authReady, setAuthReady] = useState(false);
@@ -778,7 +792,7 @@ function App() {
     window.history.pushState({}, "", url);
   };
 
-  const handleAddPlayer = (name) => {
+  const handleAddPlayer = useCallback((name) => {
     const trimmedName = name.trim();
 
     if (!trimmedName) return;
@@ -805,20 +819,9 @@ function App() {
       newPlayer,
     ]);
     showToast("Player added successfully");
-  };
+  }, [players, showToast]);
 
-  const handleTogglePlayer = (playerId) => {
-    if (selectedPlayerIds.includes(playerId)) {
-      handleRemovePlayer(playerId);
-    } else {
-      setSelectedPlayerIds((previousIds) => [
-        ...previousIds,
-        playerId,
-      ]);
-    }
-  };
-
-  const handleRemovePlayer = (playerId) => {
+  const handleRemovePlayer = useCallback((playerId) => {
     if (exitingPlayerIds.includes(playerId)) return;
 
     setExitingPlayerIds((previous) => [...previous, playerId]);
@@ -832,9 +835,21 @@ function App() {
         previous.filter((id) => id !== playerId)
       );
     }, 200);
-  };
+  }, [exitingPlayerIds]);
 
-  const handleDeletePlayer = (playerId) => {
+
+  const handleTogglePlayer = useCallback((playerId) => {
+    if (selectedPlayerIds.includes(playerId)) {
+      handleRemovePlayer(playerId);
+    } else {
+      setSelectedPlayerIds((previousIds) => [
+        ...previousIds,
+        playerId,
+      ]);
+    }
+  }, [selectedPlayerIds, handleRemovePlayer]);
+
+  const handleDeletePlayer = useCallback((playerId) => {
     if (exitingPlayerIds.includes(playerId)) return;
 
     setExitingPlayerIds((previous) => [...previous, playerId]);
@@ -852,11 +867,12 @@ function App() {
         previous.filter((id) => id !== playerId)
       );
     }, 200);
-  };
+  }, [exitingPlayerIds]);
 
-  const selectedPlayers = players.filter((player) =>
-    selectedPlayerIds.includes(player.id)
-  );
+  const selectedPlayers = useMemo(() => {
+    const selectedIds = new Set(selectedPlayerIds);
+    return players.filter((player) => selectedIds.has(player.id));
+  }, [players, selectedPlayerIds]);
 
   // CREATE ONLINE ROOM
   const handleCreateOnlineRoom = async () => {
@@ -1022,6 +1038,7 @@ function App() {
 
   const clearGameAndReturnHome = () => {
     localStorage.removeItem(OFFLINE_GAME_STORAGE_KEY);
+    if (roomCode) localStorage.removeItem(`secretHitlerOfflineBoard:${roomCode}`);
     localStorage.removeItem(OFFLINE_CLOSE_SIGNAL_KEY);
     setOfflineOwnerTabId("");
     setPage("room");
@@ -1051,6 +1068,7 @@ function App() {
     return (
       <>
         <ToastNotification />
+        <img className="site-corner-logo" src="/brand/fascist-exe-logo.webp" alt="Fascist.exe" />
         <OnlineRoom
           roomCode={roomCode}
           roomUrl={
@@ -1070,6 +1088,7 @@ function App() {
     return (
       <>
         <ToastNotification />
+        <img className="site-corner-logo" src="/brand/fascist-exe-logo.webp" alt="Fascist.exe" />
         <GameReveal
           players={gamePlayers}
           currentPlayerIndex={currentPlayerIndex}
@@ -1086,8 +1105,10 @@ function App() {
     return (
       <>
         <ToastNotification />
+        <img className="site-corner-logo" src="/brand/fascist-exe-logo.webp" alt="Fascist.exe" />
         <GameBoard
           players={gamePlayers}
+          roomCode={roomCode}
           onBack={handleBackToRoom}
         />
         <SiteFooter />
@@ -1098,6 +1119,7 @@ function App() {
   return (
     <div className="app">
       <ToastNotification />
+      <img className="site-corner-logo" src="/brand/fascist-exe-logo.webp" alt="Fascist.exe" />
       <header className="app-header">
         <img
           className="brand-logo"

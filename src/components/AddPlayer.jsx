@@ -1,3 +1,5 @@
+import { memo } from "react";
+
 function AddPlayer({ onAddPlayer }) {
   return (
     <form
@@ -25,4 +27,4 @@ function AddPlayer({ onAddPlayer }) {
   );
 }
 
-export default AddPlayer;
+export default memo(AddPlayer);

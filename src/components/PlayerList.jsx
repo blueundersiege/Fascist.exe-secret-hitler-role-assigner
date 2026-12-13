@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import PlayerCard from "./PlayerCard";
 import AddPlayer from "./AddPlayer";
 
@@ -10,6 +10,8 @@ function PlayerList({
   onAddPlayer,
   onDeletePlayer,
 }) {
+  const selectedIds = useMemo(() => new Set(selectedPlayerIds), [selectedPlayerIds]);
+  const exitingIds = useMemo(() => new Set(exitingPlayerIds), [exitingPlayerIds]);
   const playersContainerRef = useRef(null);
   const previousPlayerCount = useRef(players.length);
 
@@ -37,11 +39,11 @@ function PlayerList({
             <PlayerCard
               key={player.id}
               player={player}
-              isSelected={selectedPlayerIds.includes(player.id)}
+              isSelected={selectedIds.has(player.id)}
               isDisabled={
-                !selectedPlayerIds.includes(player.id) && selectedPlayerIds.length >= 10
+                !selectedIds.has(player.id) && selectedPlayerIds.length >= 10
               }
-              isExiting={exitingPlayerIds.includes(player.id)}
+              isExiting={exitingIds.has(player.id)}
               onTogglePlayer={onTogglePlayer}
               onDeletePlayer={onDeletePlayer}
             />

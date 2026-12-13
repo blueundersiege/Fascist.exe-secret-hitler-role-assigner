@@ -1,7 +1,42 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import GameRoomPlayer from "./GameRoomPlayer";
 
+const RULES_BY_PLAYER_COUNT = {
+  5: {
+    className: "game-room-rules--red",
+    title: "1 Fascist + Hitler",
+    description: "Hitler knows who the Fascist is.",
+  },
+  6: {
+    className: "game-room-rules--red",
+    title: "1 Fascist + Hitler",
+    description: "Hitler knows who the Fascist is.",
+  },
+  7: {
+    className: "game-room-rules--acid-green",
+    title: "2 Fascists + Hitler",
+    description: "Hitler doesn't know who the Fascists are.",
+  },
+  8: {
+    className: "game-room-rules--acid-green",
+    title: "2 Fascists + Hitler",
+    description: "Hitler doesn't know who the Fascists are.",
+  },
+  9: {
+    className: "game-room-rules--violet",
+    title: "3 Fascists + Hitler",
+    description: "Hitler doesn't know who the Fascists are.",
+  },
+  10: {
+    className: "game-room-rules--violet",
+    title: "3 Fascists + Hitler",
+    description: "Hitler doesn't know who the Fascists are.",
+  },
+};
+
+
 function GameRoom({ selectedPlayers, exitingPlayerIds, onRemovePlayer, onCreateGame, onCreateOnlineRoom }) {
+  const exitingIds = useMemo(() => new Set(exitingPlayerIds), [exitingPlayerIds]);
   const playersContainerRef = useRef(null);
   const previousPlayerCount = useRef(selectedPlayers.length);
 
@@ -19,40 +54,7 @@ function GameRoom({ selectedPlayers, exitingPlayerIds, onRemovePlayer, onCreateG
   }, [selectedPlayers.length]);const playerCount = selectedPlayers.length;
   const canCreateGame = playerCount >= 5 && playerCount <= 10;
 
-  const rulesByPlayerCount = {
-    5: {
-      className: "game-room-rules--red",
-      title: "1 Fascist + Hitler",
-      description: "Hitler knows who the Fascist is.",
-    },
-    6: {
-      className: "game-room-rules--red",
-      title: "1 Fascist + Hitler",
-      description: "Hitler knows who the Fascist is.",
-    },
-    7: {
-      className: "game-room-rules--acid-green",
-      title: "2 Fascists + Hitler",
-      description: "Hitler doesn't know who the Fascists are.",
-    },
-    8: {
-      className: "game-room-rules--acid-green",
-      title: "2 Fascists + Hitler",
-      description: "Hitler doesn't know who the Fascists are.",
-    },
-    9: {
-      className: "game-room-rules--violet",
-      title: "3 Fascists + Hitler",
-      description: "Hitler doesn't know who the Fascists are.",
-    },
-    10: {
-      className: "game-room-rules--violet",
-      title: "3 Fascists + Hitler",
-      description: "Hitler doesn't know who the Fascists are.",
-    },
-  };
-
-  const gameRules = rulesByPlayerCount[playerCount];
+  const gameRules = RULES_BY_PLAYER_COUNT[playerCount];
 
   return (
     <div className="game-room">
@@ -64,22 +66,22 @@ function GameRoom({ selectedPlayers, exitingPlayerIds, onRemovePlayer, onCreateG
         </span>
       </div>
 
-      {selectedPlayers.length === 0 ? (
-        <p className="empty-message">
-          Select players to add them to the Game Room.
-        </p>
-      ) : (
-        <div className="game-room-players" ref={playersContainerRef}>
-          {selectedPlayers.map((player) => (
+      <div className="game-room-players" ref={playersContainerRef}>
+        {selectedPlayers.length === 0 ? (
+          <p className="empty-message">
+            Select players to add them to the Game Room.
+          </p>
+        ) : (
+          selectedPlayers.map((player) => (
             <GameRoomPlayer
               key={player.id}
               player={player}
-              isExiting={exitingPlayerIds.includes(player.id)}
+              isExiting={exitingIds.has(player.id)}
               onRemovePlayer={onRemovePlayer}
             />
-          ))}
-        </div>
-      )}
+          ))
+        )}
+      </div>
 
       {gameRules && (
         <div className={`game-room-rules ${gameRules.className}`}>

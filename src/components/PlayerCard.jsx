@@ -1,3 +1,5 @@
+import { memo } from "react";
+
 function PlayerCard({ player, isSelected, isDisabled, isExiting, onTogglePlayer, onDeletePlayer }) {
   return (
     <div
@@ -38,4 +40,4 @@ function PlayerCard({ player, isSelected, isDisabled, isExiting, onTogglePlayer,
   );
 }
 
-export default PlayerCard;
+export default memo(PlayerCard);

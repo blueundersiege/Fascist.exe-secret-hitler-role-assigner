@@ -1003,12 +1003,6 @@ button {
 
 /* Phones and narrow screens */
 @media (max-width: 600px) {
-  .game-room {
-    height: 560px;
-    max-height: calc(100dvh - 40px);
-    min-height: 0;
-  }
-
   .game-room-players {
     flex: 1 1 auto;
     min-height: 0;
@@ -1488,6 +1482,8 @@ button {
 .game-room {
   display: flex;
   flex-direction: column;
+  height: 560px;
+  max-height: calc(100dvh - 40px);
   min-height: 0;
   overflow: hidden;
 }
@@ -3267,10 +3263,26 @@ body {
   min-height: 0;
 }
 @media (max-width: 760px) {
-  .player-list,
+  /* Game Room stays at its fixed reference height. */
   .game-room {
+    height: 560px;
+    min-height: 0;
+    max-height: calc(100dvh - 40px);
+  }
+
+  /* Saved Players grows with its contents until the list reaches its
+     existing 400px scroll limit, matching the BasicUI behaviour. */
+  .player-list {
     height: auto;
     min-height: 0;
+    max-height: calc(100dvh - 40px);
+  }
+
+  .player-list .players-container {
+    flex: 0 1 auto;
+    max-height: 400px;
+    min-height: 0;
+    overflow-y: auto;
   }
 }
 
@@ -3610,18 +3622,388 @@ body {
   z-index: 3;
   margin: 0 !important;
 }
-.online-room-panel:has(.preparing-back-home) {
-  padding-top: 76px !important;
-}
-
-@media (max-width: 480px) {
-  .online-room-panel:has(.preparing-back-home) {
-    padding-top: 68px !important;
-  }
-}
 @media (max-width: 480px) {
   .preparing-back-home {
     top: 14px !important;
     left: 14px !important;
+  }
+}
+
+
+/* Reliable role-card sizing: fit both viewport width and height without
+   relying on a large fixed subtraction that becomes negative on short screens. */
+.reveal-card-container {
+  width: min(92vw, 40dvh, 400px) !important;
+  max-width: 92vw !important;
+  max-height: min(65dvh, calc(100dvh - 250px)) !important;
+  aspect-ratio: 373 / 554 !important;
+  flex: 0 1 auto;
+  min-height: 0 !important;
+}
+
+.reveal-card-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+
+.reveal-card-container.cards-loading {
+  pointer-events: none;
+}
+
+.online-role-card {
+  overflow: hidden;
+  aspect-ratio: 373 / 554;
+}
+
+.online-role-card img {
+  object-fit: contain;
+  object-position: center;
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .reveal-card-container {
+    width: min(62vw, 48dvh, 330px) !important;
+    max-height: calc(100dvh - 170px) !important;
+  }
+}
+
+
+/* Compact, shared Fascist.exe identity mark on every app page. */
+.site-corner-logo {
+  position: fixed;
+  z-index: 1000;
+  top: 12px;
+  left: 14px;
+  display: block;
+  width: clamp(76px, 10vw, 118px);
+  height: auto;
+  max-height: 76px;
+  object-fit: contain;
+  filter: drop-shadow(2px 3px 0 rgba(0, 0, 0, .35));
+  pointer-events: none;
+}
+
+/* Keep player-count rules on one line while containing them in the panel. */
+.game-room-rules {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  overflow-wrap: normal;
+  word-break: keep-all;
+  text-overflow: clip;
+  text-align: center;
+}
+
+.game-room-rules strong,
+.game-room-rules span {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  overflow-wrap: normal;
+  text-overflow: clip;
+}
+
+@media (max-width: 600px) {
+  .site-corner-logo {
+    top: 8px;
+    left: 8px;
+    width: 66px;
+    max-height: 48px;
+  }
+
+  .game-room-rules {
+    /* Use the available panel width instead of shrinking the rule text excessively. */
+    box-sizing: border-box;
+    font-size: clamp(.75rem, 3.3vw, 1rem);
+    line-height: 1.2;
+    letter-spacing: -0.045em;
+    margin: 8px 0 10px;
+    padding-inline: 4px;
+  }
+}
+
+
+/* Mobile online-reveal refinements from the latest screenshots. */
+.online-room-panel:has(.preparing-back-home) {
+  padding-top: 76px;
+}
+
+@media (max-width: 480px) {
+  .online-room-panel:has(.preparing-back-home) {
+    padding-top: 78px;
+  }
+}
+
+/* The instruction sits in a full-width bar beneath both reveal and board panels. */
+.online-reveal-instruction {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  grid-column: 1 / -1;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 10px 0 0;
+  padding: 10px 14px;
+  border: 1px solid rgba(255, 240, 214, .18);
+  border-radius: 10px;
+  text-align: center;
+  font-size: .95rem;
+  line-height: 1.35;
+}
+.online-instruction-mobile-break {
+  display: none;
+}
+
+/* Keep the online search count readable on its dark background. */
+.online-search-status {
+  color: #fff0d6 !important;
+  -webkit-text-fill-color: #fff0d6 !important;
+  opacity: 1 !important;
+  font-size: .95rem;
+  font-weight: 700 !important;
+  text-shadow: none !important;
+}
+
+/* Let investigation labels wrap only at spaces, never in the middle of a word. */
+.online-game-board-player .game-board-hint {
+  max-width: 100%;
+  font-size: clamp(.58rem, 2.6vw, .76rem) !important;
+  line-height: 1.2 !important;
+  letter-spacing: 0 !important;
+  text-align: center;
+  white-space: normal;
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+  hyphens: none !important;
+}
+
+@media (max-width: 620px) {
+  .online-reveal-instruction {
+    margin-top: 8px;
+    padding: 9px 10px;
+    font-size: .9rem;
+    line-height: 1.3;
+  }
+  .online-instruction-mobile-break {
+    display: initial;
+  }
+  .online-search-status {
+    font-size: .88rem;
+  }
+}
+
+
+/* Mobile Online Play: rotate the complete reveal screen into a landscape-style view. */
+@media (max-width: 620px) and (orientation: portrait) {
+  .online-room-panel:has(.online-game-layout) {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 100dvh;
+    height: 100dvw;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 8px 12px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    box-sizing: border-box;
+    transform: translate(-50%, -50%) rotate(90deg);
+    transform-origin: center center;
+  }
+
+  .online-room-panel:has(.online-game-layout) .online-game-title {
+    margin: 0 0 2px !important;
+  }
+
+  .online-room-panel:has(.online-game-layout) .online-game-player-label {
+    margin: 2px 0 6px;
+    line-height: 1.15;
+  }
+
+  .online-room-panel:has(.online-game-layout) .online-game-layout {
+    grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+    align-items: stretch;
+    gap: 8px;
+    min-height: 0;
+  }
+
+  .online-room-panel:has(.online-game-layout) .online-reveal-panel,
+  .online-room-panel:has(.online-game-layout) .online-board-panel {
+    min-height: 0;
+    padding: 7px;
+  }
+
+  .online-room-panel:has(.online-game-layout) .online-role-card {
+    width: auto;
+    height: min(58dvw, 220px);
+    aspect-ratio: 2 / 3;
+    margin: 0 auto 5px;
+  }
+
+  .online-room-panel:has(.online-game-layout) .online-reveal-instruction {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-height: 0;
+    margin: 3px 0 0;
+    line-height: 1.2;
+  }
+
+  .online-room-panel:has(.online-game-layout) .online-host-end-button {
+    margin-top: 5px;
+    padding: 7px 10px;
+  }
+
+  .online-room-panel:has(.online-game-layout) .online-board-header h2 {
+    margin: 2px 0 6px;
+  }
+
+  .online-room-panel:has(.online-game-layout) .online-game-board-grid {
+    gap: 5px;
+  }
+
+  .online-room-panel:has(.online-game-layout) .online-game-board-player {
+    min-height: 52px;
+    padding: 5px 4px;
+    gap: 3px;
+  }
+
+  .online-room-panel:has(.online-game-layout) .online-game-board-player .game-board-player-name {
+    line-height: 1.1;
+  }
+
+  .online-room-panel:has(.online-game-layout) .online-game-board-player .game-board-hint {
+    line-height: 1.1;
+    overflow-wrap: normal;
+    word-break: normal;
+    hyphens: none;
+  }
+
+  .online-room-panel:has(.online-game-layout) .online-game-board-player .game-board-party {
+  }
+}
+
+
+/* Allow the complete rotated Online Play surface to scroll on touch devices.
+   Its local vertical overflow becomes horizontal movement after the 90-degree rotation. */
+@media (max-width: 620px) and (orientation: portrait) {
+  .online-room-panel:has(.online-game-layout) {
+    overflow: auto !important;
+    overflow-x: auto !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    touch-action: pan-x pan-y;
+    scrollbar-width: auto;
+  }
+
+  .online-room-panel:has(.online-game-layout) > * {
+    max-width: 100%;
+  }
+}
+
+
+/* Investigation tiles do not create nested scroll areas. Touch gestures that begin
+   on a tile should scroll the containing page/panel; pointercancel ends a hold. */
+.game-board-page > .game-board-grid,
+.online-board-panel > .online-game-board-grid {
+  max-height: none !important;
+  overflow: visible !important;
+  overscroll-behavior: auto;
+  -webkit-overflow-scrolling: auto;
+}
+
+.game-board-page > .game-board-grid .game-board-player,
+.online-board-panel > .online-game-board-grid .game-board-player {
+  touch-action: pan-x pan-y;
+}
+
+/* Keep the clockwise-rotated brand mark visible above the rotated Online Play surface. */
+@media (max-width: 620px) and (orientation: portrait) {
+  body:has(.online-room-panel .online-game-layout) .site-corner-logo {
+    position: fixed !important;
+    /* Compensate for the 90deg rotation's taller visual bounding box so the
+       visible logo stays fully inside the viewport's top-right corner. */
+    top: 20.7px !important;
+    right: -4.7px !important;
+    left: auto !important;
+    bottom: auto !important;
+    width: 66px;
+    max-height: 48px;
+    z-index: 2147483000 !important;
+    transform: rotate(90deg);
+    transform-origin: center center;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: none;
+  }
+}
+
+/* Fullscreen affordance for the rotated mobile Online Play screen. */
+.online-play-fullscreen-controls {
+  display: none;
+}
+
+@media (max-width: 620px) and (orientation: portrait) {
+  .online-room-panel:has(.online-game-layout) .online-play-fullscreen-controls {
+    position: absolute;
+    z-index: 30;
+    top: 8px;
+    right: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    max-width: 190px;
+  }
+
+  .online-room-panel:has(.online-game-layout) .online-play-fullscreen-button {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 1px solid #bfc2c8;
+    border-radius: 4px;
+    background: #777b83;
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, .28);
+    touch-action: manipulation;
+  }
+
+  .online-room-panel:has(.online-game-layout) .online-play-fullscreen-square {
+    display: block;
+    width: 15px;
+    height: 15px;
+    background: #fff;
+    border-radius: 1px;
+    box-shadow: 0 0 1px rgba(0, 0, 0, .25);
+  }
+
+  .online-room-panel:has(.online-game-layout) .online-play-fullscreen-button:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+
+  .online-room-panel:has(.online-game-layout) .online-play-fullscreen-hint {
+    display: block;
+    color: #f7e8c9;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.15;
+    text-align: center;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .75);
+    white-space: normal;
   }
 }
