@@ -106,7 +106,7 @@ function GameBoard({ players, roomCode, onBack }) {
           }));
         }
       }
-    }, 700);
+    }, 500);
   };
 
   const stopHold = () => {
