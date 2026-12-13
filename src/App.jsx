@@ -35,6 +35,8 @@ const getOnlinePlayRoute = (roomCode) =>
 const OFFLINE_GAME_STORAGE_KEY = "secretHitlerOfflineGame";
 const ACTIVE_ONLINE_ROOM_KEY = "secretHitlerActiveOnlineRoom";
 const OFFLINE_GAME_TIMEOUT = 30 * 60 * 1000;
+const OFFLINE_CLOSE_SIGNAL_KEY = "secretHitlerOfflineCloseSignal";
+const OFFLINE_CLOSE_GRACE = 5000;
 
 function loadOfflineGameFromStorage() {
   try {
@@ -159,6 +161,15 @@ function App() {
   // A direct Online Room URL can render immediately; OnlineRoom's Firebase
   // listener validates it. Avoid waiting for a second session lookup first.
   const [isRestoringSession, setIsRestoringSession] = useState(true);
+  const [tabId] = useState(() => {
+    let id = sessionStorage.getItem("secretHitlerTabId");
+    if (!id) {
+      id = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      sessionStorage.setItem("secretHitlerTabId", id);
+    }
+    return id;
+  });
+  const [offlineOwnerTabId, setOfflineOwnerTabId] = useState("");
 
   const [toast, setToast] = useState("");
   const [exitingPlayerIds, setExitingPlayerIds] = useState([]);
@@ -355,6 +366,7 @@ function App() {
             savedOfflineGame.currentPlayerIndex ?? 0
           );
           setOfflineLastActive(savedOfflineGame.lastActive);
+          setOfflineOwnerTabId(savedOfflineGame.ownerTabId || "");
           setRoomCode(savedOfflineGame.roomCode);
           setPage(savedPage);
 
@@ -401,7 +413,35 @@ function App() {
   }, [authReady, authUser, sessionCheckVersion]);
 
   useEffect(() => {
+    let closeTimer = null;
     const handleStorageChange = (event) => {
+      if (event.key === OFFLINE_CLOSE_SIGNAL_KEY) {
+        if (!event.newValue) {
+          if (closeTimer) window.clearTimeout(closeTimer);
+          closeTimer = null;
+          return;
+        }
+        let signal;
+        try { signal = JSON.parse(event.newValue); } catch { return; }
+        if (!signal?.roomCode) return;
+        if (closeTimer) window.clearTimeout(closeTimer);
+        const remaining = Math.max(0, OFFLINE_CLOSE_GRACE - (Date.now() - signal.closedAt));
+        closeTimer = window.setTimeout(() => {
+          const current = loadOfflineGameFromStorage();
+          if (current?.roomCode !== signal.roomCode) return;
+          localStorage.removeItem(OFFLINE_GAME_STORAGE_KEY);
+          localStorage.removeItem(OFFLINE_CLOSE_SIGNAL_KEY);
+          setGamePlayers([]);
+          setCurrentPlayerIndex(0);
+          setOfflineOwnerTabId("");
+          setRoomCode("");
+          setPage("room");
+          setIsRestoringSession(false);
+          window.history.replaceState({}, "", "/");
+        }, remaining);
+        return;
+      }
+
       // Synchronise Local Game changes across tabs.
       if (event.key === OFFLINE_GAME_STORAGE_KEY) {
         if (!event.newValue) {
@@ -425,6 +465,7 @@ function App() {
           setGamePlayers(savedGame.players);
           setCurrentPlayerIndex(savedGame.currentPlayerIndex ?? 0);
           setOfflineLastActive(savedGame.lastActive);
+          setOfflineOwnerTabId(savedGame.ownerTabId || "");
           setRoomCode(savedGame.roomCode);
           setPage(savedPage);
 
@@ -451,6 +492,7 @@ function App() {
 
     return () => {
       window.removeEventListener("storage", handleStorageChange);
+      if (closeTimer) window.clearTimeout(closeTimer);
     };
   }, []);
 
@@ -478,6 +520,7 @@ function App() {
         currentPlayerIndex,
         page,
         lastActive: offlineLastActive,
+        ownerTabId: offlineOwnerTabId,
       });
 
       // Avoid writing identical data and triggering needless cross-tab updates.
@@ -485,7 +528,35 @@ function App() {
         localStorage.setItem(OFFLINE_GAME_STORAGE_KEY, savedGame);
       }
     }
-  }, [page, gamePlayers, currentPlayerIndex, roomCode, offlineLastActive]);
+  }, [page, gamePlayers, currentPlayerIndex, roomCode, offlineLastActive, offlineOwnerTabId]);
+
+  // Closing the owning Local Reveal tab broadcasts a 5-second shutdown
+  // countdown. A refresh in that same tab cancels the countdown.
+  useEffect(() => {
+    if (page !== "reveal" || !roomCode) return;
+    const cancelPendingClose = () => {
+      try {
+        const pending = JSON.parse(localStorage.getItem(OFFLINE_CLOSE_SIGNAL_KEY) || "null");
+        if (pending?.roomCode === roomCode && pending?.closingTabId === tabId) {
+          localStorage.removeItem(OFFLINE_CLOSE_SIGNAL_KEY);
+        }
+      } catch {
+        localStorage.removeItem(OFFLINE_CLOSE_SIGNAL_KEY);
+      }
+    };
+    cancelPendingClose();
+    const markTabClosing = () => {
+      localStorage.setItem(OFFLINE_CLOSE_SIGNAL_KEY, JSON.stringify({
+        roomCode, closingTabId: tabId, closedAt: Date.now()
+      }));
+    };
+    window.addEventListener("pagehide", markTabClosing);
+    window.addEventListener("pageshow", cancelPendingClose);
+    return () => {
+      window.removeEventListener("pagehide", markTabClosing);
+      window.removeEventListener("pageshow", cancelPendingClose);
+    };
+  }, [page, roomCode, tabId]);
 
   // Count activity only while an offline game is open.
   useEffect(() => {
@@ -512,6 +583,8 @@ function App() {
     const timer = window.setInterval(() => {
       if (Date.now() - offlineLastActive >= OFFLINE_GAME_TIMEOUT) {
         localStorage.removeItem(OFFLINE_GAME_STORAGE_KEY);
+        localStorage.removeItem(OFFLINE_CLOSE_SIGNAL_KEY);
+        setOfflineOwnerTabId("");
         setGamePlayers([]);
         setCurrentPlayerIndex(0);
         setRoomCode("");
@@ -925,6 +998,8 @@ function App() {
     setGamePlayers(assignedPlayers);
     setCurrentPlayerIndex(0);
     setOfflineLastActive(Date.now());
+    setOfflineOwnerTabId(tabId);
+    localStorage.removeItem(OFFLINE_CLOSE_SIGNAL_KEY);
     setRoomCode(newRoomCode);
     setPage("reveal");
     showToast("Game created successfully");
@@ -947,6 +1022,8 @@ function App() {
 
   const clearGameAndReturnHome = () => {
     localStorage.removeItem(OFFLINE_GAME_STORAGE_KEY);
+    localStorage.removeItem(OFFLINE_CLOSE_SIGNAL_KEY);
+    setOfflineOwnerTabId("");
     setPage("room");
     setGamePlayers([]);
     setCurrentPlayerIndex(0);
@@ -1022,8 +1099,12 @@ function App() {
     <div className="app">
       <ToastNotification />
       <header className="app-header">
-        <h1>SECRET HITLER</h1>
-        <p className="app-subtitle">Role Assigner</p>
+        <img
+          className="brand-logo"
+          src="/brand/secret-hitler-logo.png"
+          alt="Secret Hitler"
+        />
+        <p className="app-subtitle">PARLIAMENTARY PROCEDURE</p>
       </header>
 
       <main className="main-layout">

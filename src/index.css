@@ -1,9 +1,9 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Bowlby+One+SC&family=Roboto+Slab:wght@400;500;600;700;800&display=swap");
 
 :root {
-  font-family: "Inter", sans-serif;
-  color: #e8e8e8;
-  background: #111318;
+  font-family: "Roboto Slab", Georgia, serif;
+  color: #fae8c8;
+  background: #282725;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
@@ -16,7 +16,7 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background: #111318;
+  background: #282725;
 }
 
 button,
@@ -34,4 +34,19 @@ button:disabled {
 
 #root {
   min-height: 100vh;
+}
+
+/* Hybrid palette foundation: warm peach paper across every route */
+html, body, #root {
+  min-height: 100%;
+  background-color: #f6dfb8 !important;
+}
+body {
+  color: #39342f;
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(75, 53, 35, .075) .75px, transparent .9px),
+    linear-gradient(135deg, rgba(255,255,255,.34), rgba(255,255,255,0) 48%),
+    linear-gradient(315deg, rgba(231,101,74,.07), rgba(231,101,74,0) 55%) !important;
+  background-size: 6px 6px, 100% 100%, 100% 100% !important;
+  background-attachment: fixed !important;
 }

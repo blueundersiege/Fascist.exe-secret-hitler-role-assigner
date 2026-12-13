@@ -105,8 +105,12 @@ function GameBoard({ players, onBack }) {
   return (
     <div className="game-board-page">
       <header className="game-board-header">
-        <h1>SECRET HITLER</h1>
-        <p>Game Board</p>
+        <img
+          className="brand-logo game-board-brand-logo"
+          src="/brand/secret-hitler-logo.png"
+          alt="Secret Hitler"
+        />
+        <p>Investigation Board</p>
       </header>
 
       {(isSmallGame || isLargeGame) && (

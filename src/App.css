@@ -2682,3 +2682,946 @@ button:disabled,
     transition: none !important;
   }
 }
+
+
+/* =========================================================
+   POSTER-ERA VISUAL SYSTEM — warm paper, ink and vermilion
+   Geometry and interaction timing intentionally unchanged.
+========================================================= */
+:root {
+  --poster-ink: #302f2b;
+  --poster-ink-deep: #242421;
+  --poster-paper: #fae8c8;
+  --poster-paper-dim: #d8c5a4;
+  --poster-coral: #e7654a;
+  --poster-coral-deep: #b94b3a;
+  --poster-amber: #f4b968;
+  --poster-line: rgba(250, 232, 200, .2);
+}
+
+body {
+  color: var(--poster-paper);
+  background:
+    radial-gradient(ellipse at 50% -12%, rgba(231,101,74,.22), transparent 48%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.018) 0 1px, transparent 1px 4px),
+    var(--poster-ink);
+  font-family: "Roboto Slab", Georgia, serif;
+}
+
+.app,
+.reveal-page,
+.online-room-page,
+.game-board-page {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(244,185,104,.12), transparent 48%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.018) 0 1px, transparent 1px 4px),
+    var(--poster-ink);
+  color: var(--poster-paper);
+}
+
+.app-header h1,
+.reveal-header h1,
+.reveal-player-name-slot h1,
+.reveal-player-name-slot h2,
+.player-list h2,
+.game-room h2,
+.online-room-page h1,
+.game-board-page h1 {
+  font-family: "Bowlby One SC", Impact, sans-serif;
+  font-weight: 400;
+  letter-spacing: .045em;
+  color: var(--poster-paper);
+  text-transform: uppercase;
+}
+
+.brand-logo {
+  display: block;
+  width: clamp(190px, 38vw, 340px);
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(4px 5px 0 rgba(0,0,0,.42));
+}
+
+.reveal-brand-logo {
+  width: clamp(150px, 28vw, 240px);
+  max-height: 58px;
+}
+
+.online-room-eyebrow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  color: var(--poster-amber) !important;
+  font-family: "Bowlby One SC", Impact, sans-serif;
+  letter-spacing: .16em;
+}
+
+.online-brand-logo {
+  width: clamp(150px, 25vw, 220px);
+  max-height: 48px;
+}
+
+.online-game-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.online-game-brand-logo {
+  width: clamp(170px, 30vw, 260px);
+  max-height: 60px;
+}
+
+.app-subtitle,
+.reveal-progress,
+.reveal-instruction,
+.online-room-description {
+  color: #d8cbb4;
+}
+
+.app-subtitle {
+  font-family: "Bowlby One SC", Impact, sans-serif;
+  letter-spacing: .12em;
+  font-size: 12px;
+}
+
+.player-list,
+.game-room,
+.online-reveal-panel,
+.online-room-card,
+.game-board-panel {
+  background: linear-gradient(145deg, rgba(250,232,200,.09), rgba(0,0,0,.18)), #373530;
+  border: 1px solid rgba(250,232,200,.28);
+  border-radius: 4px;
+  box-shadow: 7px 8px 0 rgba(0,0,0,.22);
+}
+
+.player-card,
+.game-room-player,
+.game-board-player {
+  background: #494640;
+  color: var(--poster-paper);
+  border: 1px solid rgba(250,232,200,.24);
+  border-radius: 3px;
+}
+
+.player-card:hover,
+.game-room-player:hover,
+.game-board-player:hover {
+  background: #565149;
+  border-color: var(--poster-amber);
+}
+
+.player-card.selected {
+  background: rgba(231,101,74,.24);
+  border-color: var(--poster-coral);
+  box-shadow: inset 4px 0 0 var(--poster-coral);
+}
+
+.player-name,
+.game-room-player-name,
+.game-board-player-name {
+  color: var(--poster-paper);
+  font-weight: 700;
+}
+
+.player-add-button,
+.player-add-button.selected {
+  background: var(--poster-coral);
+  color: #fff0d6;
+  border-radius: 2px;
+}
+
+.delete-player-button,
+.remove-player-button {
+  background: rgba(231,101,74,.2);
+  color: #ffb6a2;
+  border-color: rgba(231,101,74,.55);
+  border-radius: 2px;
+}
+
+.add-player-form input {
+  background: #292825;
+  color: var(--poster-paper);
+  border: 1px solid rgba(250,232,200,.3);
+  border-radius: 3px;
+}
+
+.add-player-form input:focus {
+  border-color: var(--poster-amber);
+}
+
+.add-player-form input::placeholder,
+.empty-message,
+.create-game-message {
+  color: #c8b99f;
+}
+
+.add-player-form button,
+.create-game-button,
+.online-room-page button:not(.online-room-back):not(.online-room-home-back),
+.game-board-page button:not(.reveal-exit-button) {
+  background: var(--poster-coral);
+  color: #fff0d6;
+  border-radius: 3px;
+  border-bottom: 4px solid var(--poster-coral-deep);
+  font-family: "Bowlby One SC", Impact, sans-serif;
+  letter-spacing: .055em;
+}
+
+.add-player-form button:hover,
+.create-game-button:not(:disabled):hover {
+  background: #f0785c;
+}
+
+.create-game-button:disabled {
+  background: #57534b;
+  border-bottom-color: #3b3934;
+  color: #c2b49b;
+}
+
+.player-count {
+  background: rgba(244,185,104,.14);
+  color: var(--poster-paper);
+  border: 1px solid rgba(244,185,104,.28);
+  border-radius: 3px;
+}
+
+.reveal-header h1 {
+  display: none;
+}
+
+.reveal-progress {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  margin-top: 12px;
+  font-family: "Bowlby One SC", Impact, sans-serif;
+  font-size: 14px;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--poster-paper);
+}
+
+.reveal-progress-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 12px;
+}
+
+.reveal-progress-dot {
+  display: block;
+  width: 9px;
+  height: 9px;
+  flex: 0 0 9px;
+  border-radius: 50%;
+  background: #68645c;
+  box-shadow: 0 1px 2px rgba(0,0,0,.35);
+}
+
+.reveal-progress-dot.is-complete {
+  background: var(--poster-amber);
+}
+
+.reveal-progress-dot.is-current {
+  width: 11px;
+  height: 11px;
+  flex-basis: 11px;
+  background: var(--poster-paper);
+  box-shadow: 0 0 0 3px rgba(244,185,104,.2), 0 0 12px rgba(244,185,104,.45);
+}
+
+.reveal-player-name-slot h1,
+.reveal-player-name-slot h2 {
+  color: var(--poster-amber);
+}
+
+.reveal-card-face {
+  border: 1px solid rgba(250,232,200,.32);
+  box-shadow: 8px 9px 0 rgba(0,0,0,.24);
+}
+
+.reveal-instruction {
+  font-family: "Roboto Slab", Georgia, serif;
+  font-weight: 600;
+}
+
+.reveal-teammates-content h3 {
+  font-family: "Bowlby One SC", Impact, sans-serif;
+  color: var(--poster-amber);
+  letter-spacing: .1em;
+}
+
+.reveal-exit-button,
+.online-room-back,
+.online-room-home-back {
+  color: #e8d6b7 !important;
+  font-family: "Bowlby One SC", Impact, sans-serif;
+  letter-spacing: .04em;
+}
+
+.site-footer {
+  background: rgba(36,36,33,.94);
+  border-color: rgba(250,232,200,.18);
+  color: #c8b99f;
+}
+
+.site-footer-link {
+  color: var(--poster-amber);
+}
+
+.site-footer-link:hover,
+.site-footer-link:focus-visible {
+  color: #fff0d6;
+}
+
+.license-popover {
+  background: #373530;
+  border-color: rgba(250,232,200,.3);
+  color: var(--poster-paper);
+}
+
+.license-popover pre {
+  color: #e0d0b4;
+}
+
+@media (max-width: 480px) {
+  .brand-logo {
+    width: min(76vw, 280px);
+  }
+
+  .reveal-brand-logo {
+    width: min(62vw, 210px);
+  }
+
+  .reveal-progress-dots {
+    gap: 6px;
+  }
+}
+
+
+/* =========================================================
+   READABILITY + POSTER COMPONENT FINISH
+========================================================= */
+
+/* Exit Game Setup is a text-style control; keep it dark on the peach paper. */
+.reveal-page .reveal-exit-button {
+  color: #39332d !important;
+  -webkit-text-fill-color: #39332d !important;
+  opacity: 1 !important;
+  text-shadow: none !important;
+  font-family: "Bowlby One SC", Impact, sans-serif !important;
+  letter-spacing: .045em;
+}
+.reveal-page .reveal-exit-button:hover {
+  color: #b94c3b !important;
+  -webkit-text-fill-color: #b94c3b !important;
+}
+
+/* The logo is transparent; do not place it on a coloured banner. */
+.game-board-header {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.game-board-brand-logo {
+  width: clamp(190px, 38vw, 340px);
+  max-height: 190px;
+  margin: 0 auto;
+  background: transparent !important;
+  mix-blend-mode: multiply;
+  filter: drop-shadow(4px 5px 0 rgba(57, 48, 39, .16));
+}
+.app-header,
+.reveal-header,
+.online-room-eyebrow,
+.online-game-title {
+  background: transparent !important;
+}
+
+/* Strong, legible faction result on investigation tiles. */
+.game-board-player.party-revealed .game-board-party.Fascist,
+.game-board-player.party-revealed .game-board-party.Hitler,
+.game-board-party.Fascist,
+.game-board-party.Hitler {
+  color: #ff6657 !important;
+  -webkit-text-fill-color: #ff6657 !important;
+  opacity: 1 !important;
+  font-family: "Bowlby One SC", Impact, sans-serif !important;
+  font-weight: 400 !important;
+  letter-spacing: .075em !important;
+  text-shadow: 0 1px 0 rgba(0,0,0,.45);
+}
+.game-board-player.party-revealed .game-board-party.Liberal,
+.game-board-party.Liberal {
+  color: #8fd0c0 !important;
+  -webkit-text-fill-color: #8fd0c0 !important;
+  opacity: 1 !important;
+  font-family: "Bowlby One SC", Impact, sans-serif !important;
+  font-weight: 400 !important;
+  text-shadow: 0 1px 0 rgba(0,0,0,.45);
+}
+
+/* Saved Players and Game Room bars: poster typography and tactile button treatment. */
+.player-list,
+.game-room {
+  font-family: "Roboto Slab", Georgia, serif;
+}
+.player-list h2,
+.game-room h2,
+.game-room-header,
+.player-count {
+  font-family: "Bowlby One SC", Impact, sans-serif !important;
+  color: #fae8c8 !important;
+  letter-spacing: .045em;
+}
+.player-card,
+.game-room-player {
+  font-family: "Roboto Slab", Georgia, serif !important;
+  font-weight: 700;
+  color: #fae8c8 !important;
+  background: #494640 !important;
+  border: 1px solid rgba(250,232,200,.32) !important;
+  border-radius: 3px !important;
+  box-shadow: 0 3px 0 rgba(0,0,0,.24);
+}
+.player-card:hover,
+.game-room-player:hover {
+  background: #565149 !important;
+  border-color: #d6a956 !important;
+}
+.player-card.selected {
+  background: rgba(231,101,74,.3) !important;
+  border-color: #e7654a !important;
+  box-shadow: inset 4px 0 0 #e7654a, 0 3px 0 rgba(0,0,0,.2) !important;
+}
+.player-name,
+.game-room-player-name {
+  color: #fae8c8 !important;
+  font-family: "Roboto Slab", Georgia, serif !important;
+  font-weight: 800 !important;
+}
+.player-add-button,
+.player-add-button.selected,
+.delete-player-button,
+.remove-player-button {
+  font-family: "Bowlby One SC", Impact, sans-serif !important;
+  border-radius: 3px !important;
+}
+.player-add-button,
+.player-add-button.selected {
+  color: #fff0d6 !important;
+  background: #e7654a !important;
+  border: 1px solid #392f2a !important;
+  border-bottom: 4px solid #a94435 !important;
+}
+.create-game-button,
+.create-room-online-button,
+.game-room-actions .create-game-button,
+.game-room-actions .create-room-online-button {
+  font-family: "Bowlby One SC", Impact, sans-serif !important;
+  letter-spacing: .045em;
+}
+
+/* Make small explanatory copy readable on both peach and charcoal surfaces. */
+.game-room-rules,
+.empty-message,
+.create-game-message,
+.player-list .empty-message {
+  color: #fae8c8;
+}
+.reveal-progress,
+.reveal-instruction {
+  color: #51483f !important;
+}
+
+
+/* GLOBAL PEACH PAPER BACKGROUND — ensure every app route uses the hybrid palette */
+html,
+body,
+#root {
+  min-height: 100%;
+  background-color: #f6dfb8 !important;
+}
+body {
+  color: #39342f !important;
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(75, 53, 35, .075) .75px, transparent .9px),
+    linear-gradient(135deg, rgba(255,255,255,.34), rgba(255,255,255,0) 48%),
+    linear-gradient(315deg, rgba(231,101,74,.07), rgba(231,101,74,0) 55%) !important;
+  background-size: 6px 6px, 100% 100%, 100% 100% !important;
+  background-attachment: fixed !important;
+}
+
+/* Main page shells must stay transparent so the paper texture remains visible. */
+#root,
+.app,
+.reveal-page,
+.game-board-page,
+.online-room-page,
+.online-game-page,
+.local-game-page,
+.game-page {
+  background-color: transparent !important;
+  background-image: none !important;
+  color: #39342f;
+}
+
+/* Make the peach paper visible behind centered/scrolling page content. */
+.app {
+  min-height: 100vh;
+}
+
+
+/* =========================================================
+   CONTRAST + ALIGNMENT PATCH FROM SCREENSHOT REVIEW
+========================================================= */
+
+/* Status text was dark on a dark panel. */
+.game-board-status,
+.online-search-status,
+.online-room-feedback,
+.online-room-waiting,
+.online-room-select-hint,
+.online-room-player-list h2,
+.online-room-description,
+.online-room-panel .room-code,
+.online-room-room-code,
+.online-room-panel h2 {
+  color: #fff0d6 !important;
+  -webkit-text-fill-color: #fff0d6 !important;
+  opacity: 1 !important;
+  text-shadow: none !important;
+}
+
+/* The Home subtitle is printed on peach paper, so use dark ink. */
+.app-subtitle {
+  color: #514238 !important;
+  -webkit-text-fill-color: #514238 !important;
+  text-shadow: none !important;
+}
+
+/* Room code must remain legible on the dark online panel. */
+.online-room-code,
+.room-code,
+.online-room-code-value,
+.online-room-panel strong {
+  color: #ffe8bd !important;
+  -webkit-text-fill-color: #ffe8bd !important;
+  text-shadow: none !important;
+}
+
+/* Name selection: make the chosen name unmistakable. */
+.online-room-player {
+  color: #fff0d6 !important;
+  -webkit-text-fill-color: #fff0d6 !important;
+  background: #e7654a !important;
+  border: 2px solid #a94435 !important;
+  border-bottom-width: 5px !important;
+  box-shadow: 0 3px 0 rgba(57,47,42,.2) !important;
+}
+.online-room-player.selectable {
+  cursor: pointer;
+}
+.online-room-player.selected {
+  background: #f6b45d !important;
+  border-color: #39342f !important;
+  border-bottom-color: #39342f !important;
+  color: #302820 !important;
+  -webkit-text-fill-color: #302820 !important;
+  box-shadow: inset 0 0 0 3px #fff0d6, 0 3px 0 rgba(57,47,42,.22) !important;
+  transform: translateY(-1px);
+}
+.online-room-player.selected *,
+.online-room-player.selected .online-room-player-name {
+  color: #302820 !important;
+  -webkit-text-fill-color: #302820 !important;
+}
+.online-room-player .joined,
+.online-room-player .available,
+.online-room-player-status {
+  opacity: 1 !important;
+}
+
+/* Keep both Home columns aligned at their bottom edges. */
+.main-layout {
+  align-items: stretch !important;
+}
+.player-list,
+.game-room {
+  height: 560px;
+  min-height: 560px;
+}
+.player-list {
+  display: flex;
+  flex-direction: column;
+}
+.player-list .players-container {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+@media (max-width: 760px) {
+  .player-list,
+  .game-room {
+    height: auto;
+    min-height: 0;
+  }
+}
+
+/* Delete control: give the label enough width and normal tracking. */
+.delete-player-button {
+  min-width: 68px !important;
+  padding: 7px 10px !important;
+  white-space: nowrap !important;
+  letter-spacing: .025em !important;
+  font-size: 11px !important;
+  line-height: 1.2 !important;
+  font-family: "Bowlby One SC", Impact, sans-serif !important;
+}
+
+/* Online create button should use the same hover treatment as Local Create. */
+.create-room-online-button,
+.game-room-actions .create-room-online-button {
+  background: var(--poster-coral, #e7654a) !important;
+  color: #fff0d6 !important;
+  border-color: #392f2a !important;
+  border-bottom: 4px solid var(--poster-coral-deep, #a94435) !important;
+  transition: background-color .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+.create-room-online-button:hover:not(:disabled),
+.game-room-actions .create-room-online-button:hover:not(:disabled) {
+  background: #f0785c !important;
+  color: #fff6e8 !important;
+}
+
+/* Back to Home: dark ink on the peach page, with a visible hover state. */
+.online-room-home-back {
+  color: #39342f !important;
+  -webkit-text-fill-color: #39342f !important;
+  background: rgba(255,240,212,.88) !important;
+  border: 1px solid rgba(57,52,47,.5) !important;
+  border-radius: 4px !important;
+  padding: 9px 13px !important;
+  font-family: "Bowlby One SC", Impact, sans-serif !important;
+  letter-spacing: .035em !important;
+  text-shadow: none !important;
+  box-shadow: 0 2px 0 rgba(57,52,47,.18);
+}
+.online-room-home-back:hover {
+  color: #fff0d6 !important;
+  -webkit-text-fill-color: #fff0d6 !important;
+  background: #e7654a !important;
+  border-color: #a94435 !important;
+}
+
+/* Investigation limit label should be readable on the dark status strip. */
+.game-board-status,
+.online-search-status {
+  color: #fff0d6 !important;
+  -webkit-text-fill-color: #fff0d6 !important;
+  font-weight: 700 !important;
+}
+.game-board-status span,
+.online-search-status span {
+  color: inherit !important;
+}
+
+
+/* =========================================================
+   PRESERVE ORIGINAL STATUS + GAME RULE COLOURS
+========================================================= */
+
+/* Keep the original JOINED green and AVAILABLE gold indicators. */
+.online-player-status {
+  color: #e5b65b !important;
+  -webkit-text-fill-color: #e5b65b !important;
+  opacity: 1 !important;
+  font-family: inherit !important;
+  font-weight: 700 !important;
+  letter-spacing: normal !important;
+  text-transform: uppercase;
+}
+.online-player-status.claimed {
+  color: #78d6a0 !important;
+  -webkit-text-fill-color: #78d6a0 !important;
+}
+
+/* Restore the player-count-dependent game-rule colours. */
+.game-room-rules {
+  color: inherit;
+}
+.game-room-rules--red {
+  color: #ff5b65 !important;
+  -webkit-text-fill-color: #ff5b65 !important;
+}
+.game-room-rules--acid-green {
+  color: #b7ff36 !important;
+  -webkit-text-fill-color: #b7ff36 !important;
+}
+.game-room-rules--violet {
+  color: #b78aff !important;
+  -webkit-text-fill-color: #b78aff !important;
+}
+
+/* Offline and Online keep their distinct colours, but share the same
+   poster button construction, sizing behaviour, and hover animation. */
+.game-room-actions .create-game-button,
+.game-room-actions .create-room-online-button {
+  border: 2px solid #392f2a !important;
+  border-bottom: 4px solid #a94435 !important;
+  border-radius: 3px !important;
+  font-family: "Bowlby One SC", Impact, sans-serif !important;
+  font-weight: 400 !important;
+  letter-spacing: .055em !important;
+  text-transform: uppercase !important;
+  box-shadow: 0 3px 0 rgba(57,47,42,.2) !important;
+  transition:
+    background-color .2s ease,
+    color .2s ease,
+    transform .15s ease,
+    box-shadow .2s ease !important;
+}
+.game-room-actions .create-game-button:hover:not(:disabled),
+.game-room-actions .create-room-online-button:hover:not(:disabled) {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 rgba(57,47,42,.22) !important;
+}
+.game-room-actions .create-game-button:active:not(:disabled),
+.game-room-actions .create-room-online-button:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 rgba(57,47,42,.2) !important;
+}
+
+
+/* Warm palette: Local Room uses antique amber instead of blue. */
+.game-room-actions .create-game-button {
+  background: #c99a4e !important;
+  color: #33271b !important;
+  border-color: #3b3025 !important;
+  border-bottom-color: #8e642d !important;
+}
+.game-room-actions .create-game-button:hover:not(:disabled) {
+  background: #d9ad62 !important;
+  color: #2d2117 !important;
+}
+.game-room-actions .create-room-online-button {
+  background: #e7654a !important;
+  color: #fff0d6 !important;
+  border-color: #392f2a !important;
+  border-bottom-color: #a94435 !important;
+}
+.game-room-actions .create-room-online-button:hover:not(:disabled) {
+  background: #f0785c !important;
+}
+
+/* End Game is distinct from investigation tiles and fits the warm paper palette. */
+.game-board-back-button {
+  background: #c99a4e !important;
+  color: #33271b !important;
+  border: 2px solid #3b3025 !important;
+  border-bottom: 4px solid #8e642d !important;
+  border-radius: 4px !important;
+  font-family: "Bowlby One SC", Impact, sans-serif !important;
+  letter-spacing: .055em !important;
+  box-shadow: 0 3px 0 rgba(57,47,42,.2) !important;
+  transition:
+    background-color .2s ease,
+    transform .15s ease,
+    box-shadow .2s ease !important;
+}
+.game-board-back-button:hover {
+  background: #d9ad62 !important;
+  transform: translateY(-1px);
+}
+.game-board-back-button:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 rgba(57,47,42,.2) !important;
+}
+
+
+/* Final palette refinements */
+.game-room-actions .create-game-button {
+  background: #f0bd61 !important;
+  color: #352617 !important;
+  border-color: #3b3025 !important;
+  border-bottom-color: #b47b32 !important;
+}
+.game-room-actions .create-game-button:hover:not(:disabled) {
+  background: #ffd27b !important;
+  color: #302114 !important;
+}
+
+/* Investigation tiles take the former End Game amber; End Game takes
+   the tiles' coral-red tone so the action is clearly separate. */
+.game-board-player {
+  background: #f0bd61 !important;
+  color: #352617 !important;
+  border-color: #b47b32 !important;
+  border-bottom-color: #9b6a2d !important;
+}
+.game-board-player.player-locked {
+  background: #e6c98e !important;
+  color: #57452d !important;
+}
+.game-board-player.party-revealed {
+  background: #f0bd61 !important;
+}
+.game-board-back-button {
+  background: #e7654a !important;
+  color: #fff0d6 !important;
+  border-color: #392f2a !important;
+  border-bottom-color: #a94435 !important;
+}
+.game-board-back-button:hover {
+  background: #f0785c !important;
+}
+
+/* Keep the selected-name colour after the player successfully joins. */
+.online-room-player.is-joined {
+  background: #f6b45d !important;
+  border-color: #39342f !important;
+  border-bottom-color: #39342f !important;
+  color: #302820 !important;
+  -webkit-text-fill-color: #302820 !important;
+  box-shadow: inset 0 0 0 3px #fff0d6, 0 3px 0 rgba(57,47,42,.22) !important;
+}
+.online-room-player.is-joined .online-room-player-name {
+  color: #302820 !important;
+  -webkit-text-fill-color: #302820 !important;
+}
+/* Preserve the original status colours inside the highlighted joined row. */
+.online-room-player.is-joined .online-player-status.claimed {
+  color: #276c45 !important;
+  -webkit-text-fill-color: #276c45 !important;
+}
+
+/* JOIN is an action button, not another player-name tile. */
+.online-room-join-button {
+  min-height: 48px !important;
+  padding: 12px 22px !important;
+  background: #f0bd61 !important;
+  color: #352617 !important;
+  border: 2px solid #3b3025 !important;
+  border-bottom: 4px solid #9b6a2d !important;
+  border-radius: 4px !important;
+  box-shadow: 0 3px 0 rgba(57,47,42,.2) !important;
+  font-family: "Bowlby One SC", Impact, sans-serif !important;
+  font-weight: 400 !important;
+  letter-spacing: .08em !important;
+  text-transform: uppercase !important;
+  transition: background-color .2s ease, transform .15s ease, box-shadow .2s ease !important;
+}
+.online-room-join-button:hover:not(:disabled) {
+  background: #ffd27b !important;
+  transform: translateY(-1px);
+}
+.online-room-join-button:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 rgba(57,47,42,.2) !important;
+}
+.online-room-join-button:disabled {
+  opacity: .55 !important;
+  cursor: not-allowed !important;
+}
+
+
+/* Only the player viewing their own claimed name sees the gold selection.
+   Other clients see the normal player tile plus the JOINED status label. */
+.online-room-player.is-joined:not(.is-mine) {
+  background: #e7654a !important;
+  border-color: #a94435 !important;
+  border-bottom-color: #a94435 !important;
+  color: #fff0d6 !important;
+  -webkit-text-fill-color: #fff0d6 !important;
+  box-shadow: 0 3px 0 rgba(57,47,42,.2) !important;
+}
+.online-room-player.is-joined:not(.is-mine) .online-room-player-name {
+  color: #fff0d6 !important;
+  -webkit-text-fill-color: #fff0d6 !important;
+}
+.online-room-player.is-joined.is-mine {
+  background: #f6b45d !important;
+  border-color: #39342f !important;
+  border-bottom-color: #39342f !important;
+  color: #302820 !important;
+  -webkit-text-fill-color: #302820 !important;
+  box-shadow: inset 0 0 0 3px #fff0d6, 0 3px 0 rgba(57,47,42,.22) !important;
+}
+.online-room-player.is-joined.is-mine .online-room-player-name {
+  color: #302820 !important;
+  -webkit-text-fill-color: #302820 !important;
+}
+
+
+/* Investigation Board: same display treatment for both parties; only colour differs. */
+.game-board-party,
+.game-board-player.party-revealed .game-board-party {
+  font-family: "Bowlby One SC", Impact, sans-serif !important;
+  font-size: 1em !important;
+  font-weight: 400 !important;
+  letter-spacing: .075em !important;
+  line-height: 1.15 !important;
+  text-transform: uppercase !important;
+  opacity: 1 !important;
+  text-shadow: 0 1px 0 rgba(0,0,0,.45) !important;
+}
+.game-board-party.Liberal,
+.game-board-player.party-revealed .game-board-party.Liberal {
+  color: #176b61 !important;
+  -webkit-text-fill-color: #176b61 !important;
+}
+.game-board-party.Fascist,
+.game-board-party.Hitler,
+.game-board-player.party-revealed .game-board-party.Fascist,
+.game-board-player.party-revealed .game-board-party.Hitler {
+  color: #a92727 !important;
+  -webkit-text-fill-color: #a92727 !important;
+}
+
+/* The small-game investigation notice sits on peach paper: use readable dark ink. */
+.game-board-status {
+  color: #39342f !important;
+  -webkit-text-fill-color: #39342f !important;
+  opacity: 1 !important;
+  font-weight: 800 !important;
+  text-shadow: none !important;
+}
+.game-board-status span {
+  color: inherit !important;
+  -webkit-text-fill-color: inherit !important;
+}
+
+
+/* Position Back to Home at the upper-left of the Preparing screen panel. */
+.online-room-panel:has(.preparing-back-home) {
+  position: relative;
+}
+.preparing-back-home {
+  position: absolute !important;
+  top: 20px !important;
+  left: 20px !important;
+  z-index: 3;
+  margin: 0 !important;
+}
+.online-room-panel:has(.preparing-back-home) {
+  padding-top: 76px !important;
+}
+
+@media (max-width: 480px) {
+  .online-room-panel:has(.preparing-back-home) {
+    padding-top: 68px !important;
+  }
+}
+@media (max-width: 480px) {
+  .preparing-back-home {
+    top: 14px !important;
+    left: 14px !important;
+  }
+}

@@ -869,16 +869,6 @@ export default function OnlineRoom({
 
   return (
     <main className="online-room-page">
-      {gameError.toLowerCase().includes("not part of this game") && (
-        <button
-          className="online-room-home-back"
-          type="button"
-          onClick={() => onBack(false, myClaim?.[0] || "")}
-        >
-          ← Back to Home
-        </button>
-      )}
-
       <section className="online-room-panel">
         {isHost && !gameStarted ? (
           <button
@@ -894,7 +884,7 @@ export default function OnlineRoom({
               }
             }}
           >
-            ← Back to Game Room
+            ← Back to Home
           </button>
         ) : (loadError || (!isHost && !gameStarted)) ? (
           <button
@@ -902,13 +892,16 @@ export default function OnlineRoom({
             type="button"
             onClick={() => onBack(false, myClaim?.[0] || "")}
           >
-            ← Back to Game Room
+            ← Back to Home
           </button>
         ) : null}
 
-        <p className="online-room-eyebrow">
-          SECRET HITLER · ONLINE
-        </p>
+        {!gameStarted && (
+          <p className="online-room-eyebrow">
+            <img className="brand-logo online-brand-logo" src="/brand/secret-hitler-logo.png" alt="Secret Hitler" />
+            <span>ONLINE</span>
+          </p>
+        )}
 
         {loadError ? (
           <>
@@ -938,13 +931,25 @@ export default function OnlineRoom({
                   Loading your private role and Game Board.
                 </p>
                 {gameError && (
-                  <p className="online-room-error">{gameError}</p>
+                  <>
+                    <p className="online-room-error">{gameError}</p>
+                    {gameError.toLowerCase().includes("not part of this game") && (
+                      <button
+                        className="online-room-back preparing-back-home"
+                        type="button"
+                        onClick={() => onBack(false, myClaim?.[0] || "")}
+                      >
+                        ← Back to Home
+                      </button>
+                    )}
+                  </>
                 )}
               </>
             ) : (
               <>
                 <h1 className="online-game-title">
-                  SECRET HITLER · ONLINE
+                  <img className="brand-logo online-game-brand-logo" src="/brand/secret-hitler-logo.png" alt="Secret Hitler" />
+                  <span>ONLINE</span>
                 </h1>
 
                 <p className="online-room-description online-game-player-label">
@@ -1229,6 +1234,8 @@ export default function OnlineRoom({
                     !player.claimed;
 
                   const isJoined = player.claimed === true;
+                  const isMyJoinedName =
+                    Boolean(myClaim) && myClaim[0] === slot;
                   const selectable = canChooseName && !isJoined;
 
                   const className = [
@@ -1236,6 +1243,7 @@ export default function OnlineRoom({
                     selectable ? "selectable" : "",
                     isSelected ? "selected" : "",
                     isJoined ? "is-joined" : "",
+                    isMyJoinedName ? "is-mine" : "",
                   ]
                     .filter(Boolean)
                     .join(" ");
@@ -1280,7 +1288,7 @@ export default function OnlineRoom({
                 onSubmit={handleClaim}
               >
                 <button
-                  className="online-room-copy"
+                  className="online-room-copy online-room-join-button"
                   type="submit"
                   disabled={!selectedSlot || claiming}
                 >

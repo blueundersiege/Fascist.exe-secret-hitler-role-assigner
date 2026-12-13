@@ -77,13 +77,31 @@ function GameReveal({
     <div className={`reveal-page ${hasCompletedReveal ? "has-next-player" : "before-next-player"}`}>
       {/* Header */}
       <header className="reveal-header">
-        <h1>SECRET HITLER</h1>
+        <img
+          className="brand-logo reveal-brand-logo"
+          src="/brand/secret-hitler-logo.png"
+          alt="Secret Hitler"
+        />
         <p></p>
       </header>
 
-      {/* Progress */}
-      <div className="reveal-progress">
-        Player {currentPlayerIndex + 1} of {players.length}
+      {/* Player progress */}
+      <div className="reveal-progress" aria-label={`Player ${currentPlayerIndex + 1} of ${players.length}`}>
+        <div className="reveal-progress-dots" aria-hidden="true">
+          {players.map((player, index) => (
+            <span
+              key={player.id}
+              className={`reveal-progress-dot ${
+                index < currentPlayerIndex
+                  ? "is-complete"
+                  : index === currentPlayerIndex
+                  ? "is-current"
+                  : ""
+              }`}
+            />
+          ))}
+        </div>
+        <span>Player {currentPlayerIndex + 1} of {players.length}</span>
       </div>
 
       {/* Player name */}
