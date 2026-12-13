@@ -1,8 +1,10 @@
-# Secret Hitler Role Assigner
+# Fascist.exe
 
 A browser-based companion application for setting up and managing
-**Secret Hitler** games. The application supports local pass-and-play
+**Secret Hitler** games. **Fascist.exe** supports local pass-and-play
 games and online rooms for players joining from separate devices.
+
+**Live website:** [https://fascist-exe.vercel.app](https://fascist-exe.vercel.app)
 
 ## Features
 
