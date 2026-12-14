@@ -870,8 +870,9 @@ function App() {
   }, [exitingPlayerIds]);
 
   const selectedPlayers = useMemo(() => {
-    const selectedIds = new Set(selectedPlayerIds);
-    return players.filter((player) => selectedIds.has(player.id));
+    return selectedPlayerIds
+      .map((playerId) => players.find((player) => player.id === playerId))
+      .filter(Boolean);
   }, [players, selectedPlayerIds]);
 
   // CREATE ONLINE ROOM
