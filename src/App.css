@@ -3888,9 +3888,6 @@ body {
     word-break: normal;
     hyphens: none;
   }
-
-  .online-room-panel:has(.online-game-layout) .online-game-board-player .game-board-party {
-  }
 }
 
 
@@ -3982,14 +3979,12 @@ body {
     touch-action: manipulation;
   }
 
-  .online-room-panel:has(.online-game-layout) .online-play-fullscreen-square {
-    display: block;
-    width: 15px;
-    height: 15px;
-    background: #fff;
-    border-radius: 1px;
-    box-shadow: 0 0 1px rgba(0, 0, 0, .25);
-  }
+  .online-room-panel:has(.online-game-layout) .online-play-fullscreen-icon {
+     color: white;
+     font-size: 30px;
+     line-height: 1;
+     font-weight: 400;
+   }
 
   .online-room-panel:has(.online-game-layout) .online-play-fullscreen-button:focus-visible {
     outline: 2px solid #fff;
