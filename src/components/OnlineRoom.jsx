@@ -967,7 +967,7 @@ export default function OnlineRoom({
               aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
               title={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
             >
-              <span className="online-play-fullscreen-square" aria-hidden="true" />
+              <span className="online-play-fullscreen-icon" aria-hidden="true">⛶</span>
             </button>
             <span className="online-play-fullscreen-hint">
               Best Experience with Fullscreen/Rotate/Desktop Mode
