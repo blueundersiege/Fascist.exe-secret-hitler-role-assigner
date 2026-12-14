@@ -8,39 +8,39 @@ games and online rooms for players joining from separate devices.
 
 ## Features
 
--   **Player Management** -- Add, select, remove, and reuse saved player
+-   **Player Management** - Add, select, remove, and reuse saved player
     names.
--   **Game Setup** -- Create games with 5--10 players.
--   **Automatic Role Assignment** -- Randomly distribute Liberal,
+-   **Game Setup** - Create games with 5-10 players.
+-   **Automatic Role Assignment** - Randomly distribute Liberal,
     Fascist, and Hitler roles according to the player count.
--   **Private Role Reveal** -- Reveal assigned roles through a
+-   **Private Role Reveal** - Reveal assigned roles through a
     press-and-hold animated card interaction.
--   **Team Information** -- Display teammate information according to
+-   **Team Information** - Display teammate information according to
     the game's player-count rules.
--   **Local Game Board** -- Display players and manage affiliation
+-   **Local Game Board** - Display players and manage affiliation
     investigations.
--   **Investigation Restrictions** -- Apply access restrictions based on
+-   **Investigation Restrictions** - Apply access restrictions based on
     player count and previous investigations.
--   **Online Rooms** -- Create and join rooms using a room code;
+-   **Online Rooms** - Create and join rooms using a room code;
     participants claim an available player name.
--   **Online Game Synchronisation** -- Share online room and game state
+-   **Online Game Synchronisation** - Share online room and game state
     between connected players.
--   **Session Restoration** -- Restore active local or online sessions
+-   **Session Restoration** - Restore active local or online sessions
     after refresh and prioritise an active session over unrelated
     application URLs.
--   **Cross-Tab Synchronisation** -- Synchronise local game progression
+-   **Cross-Tab Synchronisation** - Synchronise local game progression
     and page changes between tabs on the same browser origin.
--   **Room Lifecycle Management** -- Handle online room exits and
+-   **Room Lifecycle Management** - Handle online room exits and
     inactivity through the online backend.
--   **Responsive Design** -- Interface designed for desktop and mobile
+-   **Responsive Design** - Interface designed for desktop and mobile
     devices.
 
 ## Game Rules & Role Distribution
 
-The application supports games with 5--10 players.
+The application supports games with 5-10 players.
 
 | Players | Liberals | Fascists | Hitler |
-|:---:|:---:|:---:|:---:|
+|:--:|:--:|:--:|:--:|
 | 5 | 3 | 1 | 1 |
 | 6 | 4 | 1 | 1 |
 | 7 | 4 | 2 | 1 |
@@ -50,9 +50,9 @@ The application supports games with 5--10 players.
 
 ### Team Knowledge
 
--   **5--6 Players:** Hitler knows the Fascists, and the Fascists know
+-   **5-6 Players:** Hitler knows the Fascists, and the Fascists know
     Hitler and each other.
--   **7--10 Players:** Fascists know Hitler and each other, while Hitler
+-   **7-10 Players:** Fascists know Hitler and each other, while Hitler
     does not know the Fascists.
 
 ## Investigation System
@@ -60,10 +60,10 @@ The application supports games with 5--10 players.
 The game board applies investigation restrictions based on the number of
 players:
 
--   **5--8 Players:** After the first distinct affiliation check,
+-   **5-8 Players:** After the first distinct affiliation check,
     unchecked players become permanently inaccessible. Previously
     checked players remain accessible.
--   **9--10 Players:** After the first distinct check, unchecked players
+-   **9-10 Players:** After the first distinct check, unchecked players
     are temporarily locked. After the second distinct check, the
     remaining unchecked players become permanently inaccessible.
 
