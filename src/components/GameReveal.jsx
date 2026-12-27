@@ -228,7 +228,7 @@ function GameReveal({
                     {hitlerTeammates.length > 0 && (
                       <div className="reveal-teammate">
                         <span style={{ fontSize: "1rem", lineHeight: 1 }}>
-                          <strong style={{ color: "#d32f2f" }}>Hitler:</strong>{" "}
+                          <strong style={{ color: "#7F01FE" }}>Hitler:</strong>{" "}
                           {hitlerTeammates.map((player) => player.name).join(", ")}
                         </span>
                       </div>
@@ -237,7 +237,7 @@ function GameReveal({
                     {fascistTeammates.length > 0 && (
                       <div className="reveal-teammate">
                         <span style={{ fontSize: "1rem", lineHeight: 1 }}>
-                          <strong style={{ color: "#d97706" }}>Fascists:</strong>{" "}
+                          <strong style={{ color: "#d32f2f" }}>Fascists:</strong>{" "}
                           {fascistTeammates.map((player) => player.name).join(", ")}
                         </span>
                       </div>
