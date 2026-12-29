@@ -113,14 +113,13 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.`;
 
 function SiteFooter() {
-  const [isVisible, setIsVisible] = useState(() => window.scrollY > 20);
+  const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
     const updateFooterVisibility = () => {
       setIsVisible(window.scrollY > 20);
     };
-
-    updateFooterVisibility();
+    
     window.addEventListener("scroll", updateFooterVisibility, { passive: true });
 
     return () => {
@@ -175,12 +174,20 @@ function App() {
 
   const [toast, setToast] = useState("");
   const [exitingPlayerIds, setExitingPlayerIds] = useState([]);
-
+  const [onlineFooterStage, setOnlineFooterStage] = useState("");
   useEffect(() => {
     if (!toast) return;
-
-    const timer = setTimeout(() => setToast(""), 2500);
-    return () => clearTimeout(timer);
+  
+    const dismissToast = () => setToast("");
+  
+    const timer = setTimeout(dismissToast, 2500);
+  
+    document.addEventListener("pointerdown", dismissToast, true);
+  
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("pointerdown", dismissToast, true);
+    };
   }, [toast]);
 
   const showToast = useCallback((message) => {
@@ -1090,8 +1097,9 @@ function App() {
           user={authUser}
           authReady={authReady}
           onBack={handleExitOnlineRoom}
+          onStageChange={setOnlineFooterStage}
         />
-        <SiteFooter />
+        <SiteFooter key={`${page}-${roomCode}-${onlineFooterStage}`} />
       </>
     );
   }
@@ -1108,7 +1116,7 @@ function App() {
           onStartGame={handleStartGame}
           onExitGame={handleExitGame}
         />
-        <SiteFooter />
+        <SiteFooter key={`${page}-${roomCode}`} />
       </>
     );
   }
@@ -1125,7 +1133,7 @@ function App() {
           roomCode={roomCode}
           onBack={handleBackToRoom}
         />
-        <SiteFooter />
+        <SiteFooter key={`${page}-${roomCode}`} />
       </>
     );
   }
@@ -1171,7 +1179,7 @@ function App() {
       <footer className="app-footer">
         <p>Prepare your players. Let the game begin.</p>
       </footer>
-      <SiteFooter />
+      <SiteFooter key={`${page}-${roomCode}`} />
     </div>
   );
 }
