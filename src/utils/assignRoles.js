@@ -8,11 +8,25 @@ const ROLE_DISTRIBUTION = {
 };
 
 // Shuffle array randomly (Fisher-Yates algorithm)
+// Generate a cryptographically secure random integer
+function secureRandomInt(max) {
+  const range = 0x100000000;
+  const limit = range - (range % max);
+  const buffer = new Uint32Array(1);
+
+  do {
+    crypto.getRandomValues(buffer);
+  } while (buffer[0] >= limit);
+
+  return buffer[0] % max;
+}
+
+// Cryptographically secure Fisher-Yates shuffle
 function shuffleArray(array) {
   const shuffled = [...array];
 
   for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = secureRandomInt(i + 1);
 
     [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
   }
