@@ -178,6 +178,15 @@ function SiteFooter() {
   );
 }
 
+function ToastNotification({ toast }) {
+  return toast ? (
+    <div className="success-toast" role="status">
+      <span className="success-toast-icon">✓</span>
+      {toast}
+    </div>
+  ) : null;
+}
+
 function App() {
   // A direct Online Room URL can render immediately; OnlineRoom's Firebase
   // listener validates it. Avoid waiting for a second session lookup first.
@@ -215,15 +224,6 @@ function App() {
   const showToast = useCallback((message) => {
     setToast(message);
   }, []);
-
-  const ToastNotification = () => (
-    toast ? (
-      <div className="success-toast" role="status">
-        <span className="success-toast-icon">✓</span>
-        {toast}
-      </div>
-    ) : null
-  );
 
   const [players, setPlayers] = useState(() => {
     const savedPlayers = localStorage.getItem("savedPlayers");
@@ -1108,7 +1108,7 @@ function App() {
   if (page === "online-room" && roomCode) {
     return (
       <>
-        <ToastNotification />
+        <ToastNotification toast={toast} />
         <img className="site-corner-logo" src="/brand/fascist-exe-logo.webp" alt="Fascist.exe" />
         <OnlineRoom
           roomCode={roomCode}
@@ -1129,7 +1129,7 @@ function App() {
   if (page === "reveal" && gamePlayers.length > 0) {
     return (
       <>
-        <ToastNotification />
+        <ToastNotification toast={toast} />
         <img className="site-corner-logo" src="/brand/fascist-exe-logo.webp" alt="Fascist.exe" />
         <GameReveal
           players={gamePlayers}
@@ -1146,7 +1146,7 @@ function App() {
   if (page === "board" && gamePlayers.length > 0) {
     return (
       <>
-        <ToastNotification />
+        <ToastNotification toast={toast} />
         <img className="site-corner-logo" src="/brand/fascist-exe-logo.webp" alt="Fascist.exe" />
         <GameBoard
           players={selectedPlayerIds
@@ -1162,7 +1162,7 @@ function App() {
 
   return (
     <div className="app">
-      <ToastNotification />
+      <ToastNotification toast={toast} />
       <img className="site-corner-logo" src="/brand/fascist-exe-logo.webp" alt="Fascist.exe" />
       <header className="app-header">
         <img
