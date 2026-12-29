@@ -1011,8 +1011,19 @@ function App() {
 
     const assignedPlayers = assignRoles(selectedPlayers);
     const newRoomCode = generateRoomCode();
-
-    setGamePlayers(assignedPlayers);
+    
+    const seatedPlayers = selectedPlayers.map((player) =>
+      assignedPlayers.find((assigned) => assigned.id === player.id)
+    );
+    
+    const startIndex = Math.floor(Math.random() * seatedPlayers.length);
+    
+    const revealOrder = [
+      ...seatedPlayers.slice(startIndex),
+      ...seatedPlayers.slice(0, startIndex),
+    ];
+    
+    setGamePlayers(revealOrder);
     setCurrentPlayerIndex(0);
     setOfflineLastActive(Date.now());
     setOfflineOwnerTabId(tabId);
@@ -1108,7 +1119,9 @@ function App() {
         <ToastNotification />
         <img className="site-corner-logo" src="/brand/fascist-exe-logo.webp" alt="Fascist.exe" />
         <GameBoard
-          players={gamePlayers}
+          players={selectedPlayerIds
+            .map((id) => gamePlayers.find((player) => player.id === id))
+            .filter(Boolean)}
           roomCode={roomCode}
           onBack={handleBackToRoom}
         />
