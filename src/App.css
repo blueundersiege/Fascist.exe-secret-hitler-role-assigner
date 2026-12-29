@@ -2358,7 +2358,10 @@ button:disabled,
   position: fixed;
   top: 24px;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translate3d(-50%, 0, 0);
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   z-index: 10000;
 
   display: flex;
@@ -2380,7 +2383,7 @@ button:disabled,
 
   box-shadow: 0 10px 35px rgba(0, 0, 0, 0.35);
 
-  animation: toast-enter 350ms cubic-bezier(.2,.8,.2,1);
+  animation: toast-enter 350ms cubic-bezier(.2,.8,.2,1) both;
 }
 
 .success-toast-icon {
@@ -2400,12 +2403,12 @@ button:disabled,
 @keyframes toast-enter {
   from {
     opacity: 0;
-    transform: translate(-50%, -15px);
+    transform: translate3d(-50%, -15px, 0);
   }
 
   to {
     opacity: 1;
-    transform: translate(-50%, 0);
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
@@ -3980,11 +3983,11 @@ body {
   }
 
   .online-room-panel:has(.online-game-layout) .online-play-fullscreen-icon {
-     color: white;
-     font-size: 30px;
-     line-height: 1;
-     font-weight: 400;
-   }
+    color: white;
+    font-size: 30px;
+    line-height: 1;
+    font-weight: 400;
+  }
 
   .online-room-panel:has(.online-game-layout) .online-play-fullscreen-button:focus-visible {
     outline: 2px solid #fff;
