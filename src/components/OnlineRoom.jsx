@@ -42,6 +42,7 @@ export default function OnlineRoom({
   user,
   authReady,
   onBack,
+  onStageChange,
 }) {
   // Warm and decode all role artwork before the first online reveal.
   const [onlineCardsReady, setOnlineCardsReady] = useState(false);
@@ -369,6 +370,19 @@ export default function OnlineRoom({
   const playerCount = Number(room?.playerCount ?? players.length);
 
   const gameStarted = room?.status === "started";
+  const footerStage = loadError
+    ? "unavailable"
+    : !authReady || !room
+      ? "connecting"
+      : gameStarted
+        ? myRole && gameState
+          ? "reveal"
+          : "preparing"
+        : "name-selection";
+  
+  useEffect(() => {
+    onStageChange?.(footerStage);
+  }, [footerStage, onStageChange]);
   const getFullscreenElement = () =>
     document.fullscreenElement || document.webkitFullscreenElement || null;
 
