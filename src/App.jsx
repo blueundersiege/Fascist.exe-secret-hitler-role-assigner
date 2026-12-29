@@ -116,13 +116,35 @@ function SiteFooter() {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    const updateFooterVisibility = () => {
-      setIsVisible(window.scrollY > 20);
+    let userHasScrolled = false;
+  
+    const registerScrollIntent = () => {
+      userHasScrolled = true;
     };
-    
+  
+    const registerKeyboardScroll = (event) => {
+      if ([
+        "ArrowUp", "ArrowDown",
+        "PageUp", "PageDown",
+        "Home", "End", " "
+      ].includes(event.key)) {
+        userHasScrolled = true;
+      }
+    };
+  
+    const updateFooterVisibility = () => {
+      setIsVisible(userHasScrolled && window.scrollY > 20);
+    };
+  
+    window.addEventListener("wheel", registerScrollIntent, { passive: true });
+    window.addEventListener("touchmove", registerScrollIntent, { passive: true });
+    window.addEventListener("keydown", registerKeyboardScroll);
     window.addEventListener("scroll", updateFooterVisibility, { passive: true });
-
+  
     return () => {
+      window.removeEventListener("wheel", registerScrollIntent);
+      window.removeEventListener("touchmove", registerScrollIntent);
+      window.removeEventListener("keydown", registerKeyboardScroll);
       window.removeEventListener("scroll", updateFooterVisibility);
     };
   }, []);
